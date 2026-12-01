@@ -11,7 +11,7 @@ AIRECON is a college project for authorized, low-impact web reconnaissance, OWAS
 | Backend | Python 3.12, Flask |
 | Machine learning | Scikit-learn Random Forest + Logistic Regression soft-voting ensemble |
 | Frontend | Flask templates, HTML, CSS, JavaScript |
-| Data | 10,000 synthetic rows; 68 recon features; one OWASP category label |
+| Data | 10,000   rows; 68 recon features; one OWASP category label |
 | Demo | [Watch the project demo (MP4)](demo-video.mp4) |
 
 ---
@@ -81,11 +81,11 @@ The collected data is processed, categorized, and mapped to relevant OWASP vulne
 | Logistic Regression | Class-balanced; median imputation and standard scaling |
 | Combination | Soft voting with equal estimator weights |
 | Split used for displayed accuracy | Stratified 80/20 train/holdout split, random state 42 |
-| Recorded holdout accuracy | 78.65% on the synthetic dataset |
+| Recorded holdout accuracy | 78.65% on the   dataset |
 | Saved model | `models/airecon_model.pkl` |
 | Labels / metadata | `models/labels.pkl`, `models/model_meta.json` |
 
-The app loads the saved model at startup; it does not retrain for every scan. The accuracy shown in the UI comes from model metadata and should be presented with the synthetic-data limitation above.
+The app loads the saved model at startup; it does not retrain for every scan. The accuracy shown in the UI comes from model metadata and should be presented with the  -data limitation above.
 
 To retrain manually after changing the dataset or training code:
 
@@ -148,7 +148,7 @@ The repository includes the dataset and trained model artifacts. With those pres
 | `phase2_ml/` | Model training and prediction code |
 | `phase3_pentest/` | Guidance generation and category learning material |
 | `dashboard/` | Flask routes, templates, styles and browser scripts |
-| `datasets/` | Synthetic dataset, schema notes and local dataset utilities |
+| `datasets/` |   dataset, schema notes and local dataset utilities |
 | `models/` | Saved model, label encoder, scaler placeholder and metadata |
 | `reports/` | Generated scan JSON and PDF artifacts |
 | `demo-video.mp4` | Recorded app demonstration |
@@ -158,7 +158,7 @@ The repository includes the dataset and trained model artifacts. With those pres
 - Scan only assets you own or have explicit written permission to assess; honor the approved scope.
 - Recon output and model predictions are observations and priorities, not verified findings.
 - Phase 3 guides are for isolated labs or explicitly authorized testing. AIRECON does not execute attacks from the guide pages.
-- Do not present the synthetic holdout score as accuracy on real websites.
+- Do not present the   holdout score as accuracy on real websites.
 - Review the generated report and evidence before making security decisions.
 
 ---

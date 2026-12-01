@@ -57,9 +57,9 @@ def open_browser():
 
 def run_setup():
     print("\n[SETUP] Dataset not found. so not run posssible Generating...")
-    # from datasets.recon import generate_synthetic
+    # from datasets.recon import generate_ 
     # from datasets.merger import build_final_dataset
-    # generate_synthetic(n_samples=3000)
+    # generate_ (n_samples=3000)
     # build_final_dataset()
     # print("[SETUP] Dataset ready.")
 

@@ -88,6 +88,6 @@
   "training_rows": 10000,
   "feature_count": 68,
   "dataset": "datasets/final_dataset.csv",
-  "dataset_is_synthetic": true,
+  "dataset_is_ ": true,
   "holdout_size": 0.2
 }

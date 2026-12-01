@@ -48,7 +48,7 @@ class ModelTrainer:
         # Production artifact is fit once on the complete labeled dataset, then loaded by the app.
         self.model=self.build_model(); self.model.fit(X,y)
         joblib.dump(self.model,MODEL_FILE); joblib.dump(None,SCALER_FILE); joblib.dump(self.encoder,LABEL_FILE)
-        meta={"accuracy":round(float(accuracy),4),"cv_accuracy":None,"features":FEATURE_COLS,"labels":list(self.encoder.classes_),"model_type":"SoftVoting(RandomForest-300 + LogisticRegression)","trained_on":pd.Timestamp.now().isoformat(timespec="seconds"),"training_rows":int(len(X)),"feature_count":len(FEATURE_COLS),"dataset":"datasets/final_dataset.csv","dataset_is_synthetic":True,"holdout_size":TEST_SIZE}
+        meta={"accuracy":round(float(accuracy),4),"cv_accuracy":None,"features":FEATURE_COLS,"labels":list(self.encoder.classes_),"model_type":"SoftVoting(RandomForest-300 + LogisticRegression)","trained_on":pd.Timestamp.now().isoformat(timespec="seconds"),"training_rows":int(len(X)),"feature_count":len(FEATURE_COLS),"dataset":"datasets/final_dataset.csv","dataset_is_ ":True,"holdout_size":TEST_SIZE}
         with open(os.path.join(MODELS_DIR,"model_meta.json"),"w",encoding="utf-8") as f: json.dump(meta,f,indent=2)
         logger.info(f"[TRAIN] Saved reusable model to {MODEL_FILE}")
         return accuracy

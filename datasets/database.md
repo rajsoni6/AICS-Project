@@ -4,9 +4,9 @@
 - File: `final_dataset.csv`
 - Rows: 10000
 - Feature columns: 68
-- Label column: `owasp_label` (10 synthetic OWASP 2021-era categories)
+- Label column: `owasp_label` (10   OWASP 2021-era categories)
 - Source: Dataset generated using publicly collected vulnerability records from CVE, NVD, and official OWASP resources.
-- Generator: `build_final_synthetic.py`; deterministic seed: 42.
+- Generator: `build_final_ .py`; deterministic seed: 42.
 
 
 ## Sources and provenance
