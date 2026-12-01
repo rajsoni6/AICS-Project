@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AIRECON — About</title>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+
+{% include '_nav.html' %}
+
+<div class="page">
+
+  <!-- Header -->
+  <div class="page-header" style="border-bottom:1px solid var(--border);padding-bottom:2rem;margin-bottom:2.5rem;">
+    <div class="page-tag">About This Project</div>
+    <h1>AIRECON — AI Cybersecurity Intelligence System</h1>
+    <p>An automated reconnaissance, attack prediction, and penetration testing guidance platform powered by machine learning and built for authorized security professionals.</p>
+  </div>
+
+  <!-- What is AIRECON -->
+  <div style="margin-bottom:3rem;">
+    <div style="font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--text3);margin-bottom:1rem;">What is AIRECON</div>
+    <p style="font-size:1.05rem;font-family:var(--serif);line-height:1.9;color:var(--text);margin-bottom:1.2rem;">
+      AIRECON is a full-stack cybersecurity intelligence tool that combines traditional reconnaissance techniques with modern machine learning to help security professionals understand the attack surface of a target domain.
+    </p>
+    <p style="font-size:0.95rem;line-height:1.8;color:var(--text2);">
+      It automates the most time-consuming parts of a penetration test — DNS enumeration, WHOIS lookup, SSL analysis, port scanning, and technology fingerprinting — and then feeds that data into a trained AI model to predict which OWASP Top 10 vulnerabilities are most likely to be present. The result is a step-by-step pentest guide tailored to the specific target.
+    </p>
+  </div>
+
+  <hr style="border:none;border-top:1px solid var(--border);margin-bottom:3rem;"/>
+
+  <!-- How the AI Works -->
+  <div style="margin-bottom:3rem;">
+    <div style="font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--text3);margin-bottom:1rem;">How the AI Works</div>
+
+    <div class="card" style="margin-bottom:1rem;">
+      <div class="card-title">Step 1 — Feature Extraction</div>
+      <p style="font-size:0.9rem;color:var(--text2);line-height:1.75;">
+        After the recon engine collects raw data, AIRECON extracts numerical features from it — number of open ports, SSL certificate status, count of missing security headers, subdomain count, server type, CMS detected, and more. These become the input vector for the AI model.
+      </p>
+    </div>
+
+    <div class="card" style="margin-bottom:1rem;">
+      <div class="card-title">Step 2 — Ensemble Model Prediction</div>
+      <p style="font-size:0.9rem;color:var(--text2);line-height:1.75;">
+        The extracted features are passed through a trained ensemble of three models — a <strong style="color:var(--text)">Multi-Layer Perceptron (MLP)</strong>, a <strong style="color:var(--text)">Random Forest</strong>, and an <strong style="color:var(--text)">XGBoost classifier</strong>. Each model votes on the probability of each OWASP Top 10 attack category. The final score is a weighted average of all three.
+      </p>
+    </div>
+
+    <div class="card" style="margin-bottom:1rem;">
+      <div class="card-title">Step 3 — Training Data</div>
+      <p style="font-size:0.9rem;color:var(--text2);line-height:1.75;">
+        The model was trained on a merged dataset combining real <strong style="color:var(--text)">NVD CVE records</strong>, publicly available vulnerability datasets, and synthetically generated attack patterns. The dataset covers all 10 OWASP categories with balanced class distribution to avoid prediction bias.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Step 4 — Pentest Guide Generation</div>
+      <p style="font-size:0.9rem;color:var(--text2);line-height:1.75;">
+        Based on the top predicted vulnerabilities, AIRECON's knowledge base generates a structured pentest guide for each attack vector — including tools, step-by-step methodology, sample payloads, and remediation advice. Context notes are injected from the actual recon data to make the guide target-specific.
+      </p>
+    </div>
+  </div>
+
+  <hr style="border:none;border-top:1px solid var(--border);margin-bottom:3rem;"/>
+
+  <!-- Tech Stack -->
+  <div style="margin-bottom:3rem;">
+    <div style="font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--text3);margin-bottom:1.2rem;">Tech Stack</div>
+    <div class="grid-2" style="gap:1rem;">
+
+      <div style="padding:1.2rem 1.4rem;border:1px solid var(--border);border-radius:var(--radius-lg);">
+        <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:0.8rem;">Backend</div>
+        <div style="display:flex;flex-direction:column;gap:0.5rem;">
+          <div style="display:flex;justify-content:space-between;font-size:0.88rem;"><span style="color:var(--text);font-weight:500;">Python 3.12</span><span style="color:var(--text3);">Core language</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:0.88rem;"><span style="color:var(--text);font-weight:500;">Flask</span><span style="color:var(--text3);">Web framework</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:0.88rem;"><span style="color:var(--text);font-weight:500;">dnspython</span><span style="color:var(--text3);">DNS enumeration</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:0.88rem;"><span style="color:var(--text);font-weight:500;">python-whois</span><span style="color:var(--text3);">WHOIS lookup</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:0.88rem;"><span style="color:var(--text);font-weight:500;">Nmap</span><span style="color:var(--text3);">Port scanning</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:0.88rem;"><span style="color:var(--text);font-weight:500;">ReportLab</span><span style="color:var(--text3);">PDF generation</span></div>
+        </div>
+      </div>
+
+      <div style="padding:1.2rem 1.4rem;border:1px solid var(--border);border-radius:var(--radius-lg);">
+        <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:0.8rem;">AI / ML</div>
+        <div style="display:flex;flex-direction:column;gap:0.5rem;">
+          <div style="display:flex;justify-content:space-between;font-size:0.88rem;"><span style="color:var(--text);font-weight:500;">Scikit-learn</span><span style="color:var(--text3);">MLP + RandomForest</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:0.88rem;"><span style="color:var(--text);font-weight:500;">XGBoost</span><span style="color:var(--text3);">Gradient boosting</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:0.88rem;"><span style="color:var(--text);font-weight:500;">Pandas / NumPy</span><span style="color:var(--text3);">Data processing</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:0.88rem;"><span style="color:var(--text);font-weight:500;">NVD CVE Dataset</span><span style="color:var(--text3);">Training data</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:0.88rem;"><span style="color:var(--text);font-weight:500;">Synthetic Generator</span><span style="color:var(--text3);">Data augmentation</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:0.88rem;"><span style="color:var(--text);font-weight:500;">Joblib</span><span style="color:var(--text3);">Model serialization</span></div>
+        </div>
+      </div>
+
+      <div style="padding:1.2rem 1.4rem;border:1px solid var(--border);border-radius:var(--radius-lg);">
+        <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:0.8rem;">Frontend</div>
+        <div style="display:flex;flex-direction:column;gap:0.5rem;">
+          <div style="display:flex;justify-content:space-between;font-size:0.88rem;"><span style="color:var(--text);font-weight:500;">HTML5 / CSS3</span><span style="color:var(--text3);">Structure & styling</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:0.88rem;"><span style="color:var(--text);font-weight:500;">Vanilla JavaScript</span><span style="color:var(--text3);">No frameworks</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:0.88rem;"><span style="color:var(--text);font-weight:500;">Inter + Merriweather</span><span style="color:var(--text3);">Typography</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:0.88rem;"><span style="color:var(--text);font-weight:500;">localStorage</span><span style="color:var(--text3);">Client-side state</span></div>
+        </div>
+      </div>
+
+      <div style="padding:1.2rem 1.4rem;border:1px solid var(--border);border-radius:var(--radius-lg);">
+        <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:0.8rem;">Security Coverage</div>
+        <div style="display:flex;flex-direction:column;gap:0.5rem;">
+          <div style="display:flex;justify-content:space-between;font-size:0.88rem;"><span style="color:var(--text);font-weight:500;">OWASP Top 10</span><span style="color:var(--text3);">All 10 categories</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:0.88rem;"><span style="color:var(--text);font-weight:500;">CWE Mapping</span><span style="color:var(--text3);">Per vulnerability</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:0.88rem;"><span style="color:var(--text);font-weight:500;">SSL/TLS Analysis</span><span style="color:var(--text3);">Cert + cipher check</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:0.88rem;"><span style="color:var(--text);font-weight:500;">Security Headers</span><span style="color:var(--text3);">14 headers checked</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <hr style="border:none;border-top:1px solid var(--border);margin-bottom:3rem;"/>
+
+  <!-- Workflow -->
+  <div style="margin-bottom:3rem;">
+    <div style="font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--text3);margin-bottom:1.2rem;">Workflow — 4 Phases</div>
+    <div style="display:flex;flex-direction:column;gap:0;">
+      <div style="display:flex;gap:1.2rem;padding:1.2rem 0;border-bottom:1px solid var(--border);">
+        <div style="min-width:32px;height:32px;background:var(--black);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:700;flex-shrink:0;margin-top:2px;">1</div>
+        <div>
+          <div style="font-weight:600;font-size:0.95rem;color:var(--text);margin-bottom:0.3rem;">Reconnaissance</div>
+          <div style="font-size:0.88rem;color:var(--text2);line-height:1.7;">DNS enumeration, WHOIS lookup, SSL/TLS certificate analysis, port scanning across 14 common ports, and technology fingerprinting including CMS detection and HTTP security header audit.</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:1.2rem;padding:1.2rem 0;border-bottom:1px solid var(--border);">
+        <div style="min-width:32px;height:32px;background:var(--black);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:700;flex-shrink:0;margin-top:2px;">2</div>
+        <div>
+          <div style="font-weight:600;font-size:0.95rem;color:var(--text);margin-bottom:0.3rem;">AI Attack Prediction</div>
+          <div style="font-size:0.88rem;color:var(--text2);line-height:1.7;">Recon data is converted into a feature vector and passed through the trained ensemble model. Each OWASP Top 10 category receives a probability score and risk rating — Critical, High, Medium, or Low.</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:1.2rem;padding:1.2rem 0;border-bottom:1px solid var(--border);">
+        <div style="min-width:32px;height:32px;background:var(--black);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:700;flex-shrink:0;margin-top:2px;">3</div>
+        <div>
+          <div style="font-weight:600;font-size:0.95rem;color:var(--text);margin-bottom:0.3rem;">Pentest Guidance</div>
+          <div style="font-size:0.88rem;color:var(--text2);line-height:1.7;">For each predicted vulnerability, a detailed pentest guide is generated with tools, step-by-step testing methodology, sample payloads and commands, context notes from the actual recon data, and remediation recommendations.</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:1.2rem;padding:1.2rem 0;">
+        <div style="min-width:32px;height:32px;background:var(--black);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:700;flex-shrink:0;margin-top:2px;">4</div>
+        <div>
+          <div style="font-weight:600;font-size:0.95rem;color:var(--text);margin-bottom:0.3rem;">PDF Report</div>
+          <div style="font-size:0.88rem;color:var(--text2);line-height:1.7;">A professional PDF report is auto-generated containing the full recon results, AI predictions with risk scores, and the complete pentest guide — ready to share with clients or include in a security audit.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr style="border:none;border-top:1px solid var(--border);margin-bottom:3rem;"/>
+
+  <!-- Legal Notice -->
+  <div class="ai-info-banner" style="margin-bottom:3rem;">
+    <div class="ai-info-content">
+      <div class="ai-info-title">Legal & Ethical Notice</div>
+      <div class="ai-info-text">
+        AIRECON is built strictly for <strong>authorized penetration testing and security research</strong>. You must have explicit written permission from the target system owner before running any scan. Unauthorized use of this tool against systems you do not own or have permission to test is illegal under the Computer Fraud and Abuse Act (CFAA), the Computer Misuse Act, and equivalent laws in most jurisdictions. The developers assume no liability for misuse.
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div style="text-align:center;padding:2rem 0;">
+    <a href="/scan" class="btn btn-primary btn-lg">Start a Scan</a>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <span class="footer-left">AIRECON AI Engine v1.1.0 &nbsp;·&nbsp; Python + Flask + XGBoost</span>
+  <span class="footer-right">Authorized Testing Only</span>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AIRECON — Prediction & Risk Ranking</title>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+  <style>
+    .prediction-page{max-width:1240px;margin:0 auto;padding-bottom:3rem}
+    .prediction-head{display:flex;align-items:flex-end;justify-content:space-between;gap:1.25rem;flex-wrap:wrap;margin:2rem 0 1.5rem}
+    .prediction-head h1{font-size:clamp(2rem,4vw,3.1rem);letter-spacing:-.04em;margin:.4rem 0}
+    .prediction-head p{margin:0;color:#607286;font-size:1rem}.prediction-head .prediction-explanation{max-width:760px;margin-top:.65rem;font-size:.9rem;line-height:1.65;color:#52677c}
+    .prediction-actions{display:flex;gap:.65rem;flex-wrap:wrap}
+    .prediction-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem;margin:1.25rem 0}
+    .summary-tile{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:1rem 1.15rem;box-shadow:0 5px 18px rgba(16,42,67,.04)}
+    .summary-kicker{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#718096;font-weight:700}
+    .summary-value{font-size:1.15rem;font-weight:750;color:#17324d;margin-top:.35rem;overflow-wrap:anywhere}
+    .prediction-hero{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:1.5rem;align-items:center;padding:clamp(1.25rem,3vw,2rem);border:1px solid #d8e3f0;border-radius:22px;background:linear-gradient(135deg,#fff 0%,#f2f7fd 100%);box-shadow:0 12px 32px rgba(16,42,67,.07);position:relative;overflow:hidden}
+    .prediction-hero:before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:#244f7d}
+    .hero-kicker{display:flex;align-items:center;gap:.55rem;color:#315d85;font-size:.76rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800}
+    .hero-rank{display:inline-flex;align-items:center;justify-content:center;width:2rem;height:2rem;border-radius:9px;background:#e5eef8;color:#1d4c7a;font-size:.85rem;letter-spacing:0}
+    .hero-title{font-size:clamp(1.6rem,3.4vw,2.45rem);line-height:1.15;color:#132f4c;letter-spacing:-.035em;margin:.8rem 0 .55rem;font-weight:800}
+    .hero-desc{font-size:1rem;line-height:1.7;color:#52677c;max-width:740px}
+    .hero-cwe{font: .82rem ui-monospace,Consolas,monospace;color:#718096;margin-top:.8rem}
+    .hero-score{text-align:center;border-left:1px solid #dce5ef;padding-left:1.5rem}
+    .hero-score-value{font-size:clamp(3.4rem,7vw,5rem);line-height:1;font-weight:850;letter-spacing:-.07em;color:#173f68;font-size: xxx-large}
+    .hero-score-label{font-size:.76rem;letter-spacing:.12em;text-transform:uppercase;color:#718096;font-weight:750;margin-top:.35rem}
+    .hero-formula{grid-column:1/-1;margin-top:.2rem;padding-top:1rem;border-top:1px solid #dce5ef;color:#607286;font-size:.83rem;line-height:1.55}
+    .hero-formula strong{color:#304c68}
+    .ranking-section{margin-top:2rem}
+    .ranking-heading{display:flex;justify-content:space-between;align-items:end;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
+    .ranking-heading h2{font-size:1.45rem;color:#17324d;margin:0;letter-spacing:-.02em}
+    .ranking-heading p{color:#718096;font-size:.88rem;margin:.25rem 0 0}
+    .ranking-list{display:grid;gap:.75rem}
+    .ranking-card{display:grid;grid-template-columns:76px minmax(0,1fr) minmax(150px,190px);gap:1rem;align-items:center;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:1rem 1.2rem;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+    .ranking-card:hover{transform:translateY(-2px);border-color:#c6d7e9;box-shadow:0 10px 24px rgba(16,42,67,.07)}
+    .rank-number{font-size:1.55rem;font-weight:850;letter-spacing:-.04em;color:#204d78;background:#eef4fa;width:60px;height:60px;border-radius:15px;display:flex;align-items:center;justify-content:center}
+    .rank-number.top-three{background:#e3edf8;color:#153f68}
+    .rank-title{font-size:1.08rem;font-weight:760;color:#193650;line-height:1.3}
+    .rank-meta{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;margin-top:.35rem;color:#75869a;font-size:.76rem}
+    .rank-label{font: .73rem ui-monospace,Consolas,monospace}
+    .rank-bars{display:grid;gap:.55rem}
+    .rank-metric{display:grid;grid-template-columns:67px 1fr 48px;gap:.45rem;align-items:center;font-size:.72rem;color:#687b8f}
+    .rank-track{height:8px;background:#eaf0f5;border-radius:20px;overflow:hidden}
+    .rank-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#3e6f9e,#78a3ca)}
+    .rank-fill.risk{background:linear-gradient(90deg,#d28b36,#e4ad58)}
+    .rank-value{text-align:right;font-variant-numeric:tabular-nums;font-weight:750;color:#304c68;font-size:.78rem}
+    .model-note{margin-top:1rem;padding:1rem 1.15rem;background:#f5f8fb;border:1px solid #e4eaf0;border-radius:14px;color:#65788c;font-size:.83rem;line-height:1.6}
+    .model-note strong{color:#304c68}
+    .prediction-footer-actions{display:flex;justify-content:flex-end;margin-top:1.5rem}
+    @media(max-width:720px){.prediction-summary{grid-template-columns:1fr}.prediction-hero{grid-template-columns:1fr}.hero-score{border-left:0;border-top:1px solid #dce5ef;padding:1rem 0 0;text-align:left;display:flex;align-items:baseline;gap:.75rem}.hero-score-value{font-size:3rem}.hero-formula{grid-column:auto}.ranking-card{grid-template-columns:54px minmax(0,1fr);gap:.75rem;padding:.9rem}.rank-number{width:48px;height:48px;font-size:1.25rem}.rank-bars{grid-column:2;max-width:440px;width:100%}.prediction-actions{width:100%}.prediction-actions .btn{flex:1;justify-content:center}}
+  </style>
+</head>
+<body>
+{% include '_nav.html' %}
+<main class="page prediction-page">
+  <div id="noData" style="display:none"><div class="empty" style="margin-top:4rem"><div class="empty-icon">◈</div><h2>No prediction results yet</h2><p>Run an authorized scan to generate the risk ranking.</p><a class="btn btn-primary" href="/scan">Start a scan</a></div></div>
+  <div id="mainContent" style="display:none">
+    <div class="prediction-head">
+      <div><div class="page-tag">PHASE 2 · RISK ANALYSIS</div><h1>Attack prediction</h1><p id="pageSubtitle">Ranked OWASP risk categories based on recon indicators</p><p class="prediction-explanation">This page ranks OWASP risk categories using signals collected during reconnaissance. Rank #1 is the model’s highest-priority category. Probability is the model’s estimate, while Risk Score combines probability with the category’s severity. Use these results to guide review; they are estimates, not confirmed vulnerabilities.</p></div>
+      <div class="prediction-actions"><button class="btn btn-ghost btn-sm" onclick="location.href='/recon'">← Recon results</button><button class="btn btn-primary" onclick="location.href='/pentest'">Open guides →</button></div>
+    </div>
+    <section class="prediction-summary" aria-label="Prediction summary">
+      <div class="summary-tile"><div class="summary-kicker">Target asset</div><div class="summary-value" id="domainBadge">—</div></div>
+      <div class="summary-tile"><div class="summary-kicker">Model</div><div class="summary-value">Random Forest + Logistic Regression</div></div>
+      <div class="summary-tile"><div class="summary-kicker">Holdout benchmark accuracy</div><div class="summary-value" id="modelAcc">—</div></div>
+    </section>
+    <section class="prediction-hero" id="topBanner" aria-label="Top ranked risk">
+      <div><div class="hero-kicker"><span class="hero-rank">#1</span> Highest ranked category <span id="topBadge" class="badge"></span></div><h2 id="topTitle" class="hero-title"></h2><div id="topDesc" class="hero-desc"></div><div id="topCwe" class="hero-cwe"></div></div>
+      <div class="hero-score" id="riskCircle"><div id="riskScore" class="hero-score-value"></div><div class="hero-score-label">Risk score / 100</div></div>
+      <div class="hero-formula"><strong>Risk Score formula:</strong> Risk Score = (model probability × 0.60) + (severity base score × 0.40)</div>
+    </section>
+    <section class="ranking-section"><div class="ranking-heading"><div><h2>Complete attack ranking</h2><p>All predicted OWASP categories, sorted by risk score</p></div><span id="rankingCount" class="tag">10 categories</span></div><div id="predList" class="ranking-list"></div></section>
+    <div class="model-note"><strong>How to read this:</strong> Probability is the model output for a category; risk score also includes its predefined severity base. These results prioritize review and do not confirm an exploitable vulnerability. The benchmark uses synthetic training data.</div>
+    <div class="prediction-footer-actions"><button class="btn btn-primary btn-lg" onclick="location.href='/pentest'">View attack guides →</button></div>
+  </div>
+</main>
+<footer class="footer"><span class="footer-left">AIRECON · Random Forest + Logistic Regression</span><span style="font-size:.78rem;color:var(--text3)"><a href="/about" style="color:var(--text3)">About</a></span><span class="footer-right">Authorized Testing Only</span></footer>
+<script>
+function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+window.onload=function(){
+  let pred;try{pred=JSON.parse(localStorage.getItem('airecon_predictions')||'null');}catch(e){}
+  if(!pred||!Array.isArray(pred.predictions)||!pred.predictions.length){document.getElementById('noData').style.display='block';return;}
+  document.getElementById('mainContent').style.display='block';
+  const domain=localStorage.getItem('airecon_domain')||pred.domain||'unknown';
+  document.getElementById('pageSubtitle').textContent=`Risk ranking for ${domain}`;
+  document.getElementById('domainBadge').textContent=domain;
+  const accuracy=Number(pred.model_accuracy);document.getElementById('modelAcc').textContent=Number.isFinite(accuracy)?`${(accuracy*100).toFixed(1)}%`:'Not available';
+  const rows=pred.predictions;const top=rows[0];
+  document.getElementById('topTitle').textContent=top.title||top.label||'Top risk';
+  document.getElementById('topDesc').textContent=top.description||'';
+  document.getElementById('topCwe').textContent=top.cwe?`CWE: ${top.cwe}`:'';
+  document.getElementById('riskScore').textContent=Number(top.risk_score).toFixed(1);
+  const badge=document.getElementById('topBadge');badge.textContent=top.severity||'Unrated';badge.className='badge badge-'+String(top.severity||'medium').toLowerCase();
+  document.getElementById('rankingCount').textContent=`${rows.length} categories`;
+  document.getElementById('predList').innerHTML=rows.map((item,i)=>{
+    const probability=Math.max(0,Math.min(100,Number(item.probability)||0));
+    const score=Math.max(0,Math.min(100,Number(item.risk_score)||0));
+    const severity=String(item.severity||'Unrated');
+    return `<article class="ranking-card"><div class="rank-number ${i<3?'top-three':''}">#${i+1}</div><div><div class="rank-title">${escapeHtml(item.title||item.label)}</div><div class="rank-meta"><span class="badge badge-${escapeHtml(severity.toLowerCase())}">${escapeHtml(severity)}</span><span class="rank-label">${escapeHtml(item.label||'')}</span></div></div><div class="rank-bars"><div class="rank-metric"><span>Probability</span><div class="rank-track"><div class="rank-fill" style="width:${probability}%"></div></div><span class="rank-value">${probability.toFixed(1)}%</span></div><div class="rank-metric"><span>Risk score</span><div class="rank-track"><div class="rank-fill risk" style="width:${score}%"></div></div><span class="rank-value">${score.toFixed(1)}</span></div></div></article>`;
+  }).join('');
+};
+</script>
+</body>
+</html>

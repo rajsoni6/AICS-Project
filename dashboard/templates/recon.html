@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AIRECON — Recon Results</title>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+
+{% include '_nav.html' %}
+
+<div class="page">
+
+  <div id="noData" style="display:none;">
+    <div class="empty" style="margin-top:4rem;">
+      <div class="empty-icon">📋</div>
+      <p>No scan data found. <a href="/scan">Run a scan first.</a></p>
+    </div>
+  </div>
+
+  <div id="mainContent" style="display:none;">
+
+    <div class="about-strip">
+      <div class="about-strip-item"><span class="about-strip-dot"></span><strong>Phase 2 of 4</strong> — Full Recon Complete</div>
+      <div class="about-strip-item"><span class="about-strip-dot"></span>DNS · WHOIS · SSL · Ports · WAF · ASN · CORS · Clickjacking · Open Redirect</div>
+      <div class="about-strip-item"><span class="about-strip-dot"></span>All data feeds into the AI prediction engine</div>
+    </div>
+
+    <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+      <div>
+        <div class="page-tag">Phase 1 — Results</div>
+        <h1 id="pageTitle">Recon Results</h1>
+        <p id="pageSubtitle">Scan completed successfully</p>
+      </div>
+      <div style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:flex-start;margin-top:0.5rem;">
+        <button class="btn btn-ghost btn-sm" onclick="window.location.href='/'">← New Scan</button>
+        <button class="btn btn-outline btn-sm" id="pdfBtn" style="display:none;" onclick="downloadPdf()">⬇ Download PDF</button>
+        <button class="btn btn-primary" onclick="window.location.href='/prediction'">AI Prediction →</button>
+      </div>
+    </div>
+
+    <div class="ai-info-banner">
+      <div class="ai-info-content">
+        <div class="ai-info-title">About This Recon Data</div>
+        <div class="ai-info-text">
+          Full professional reconnaissance — <strong>15+ modules</strong> including crt.sh subdomain enumeration, ASN/IP intelligence, WAF fingerprinting, banner grabbing, CORS misconfiguration, clickjacking, open redirect, cookie security, email harvesting, exposed path discovery, SPF/DMARC analysis, and DNS zone transfer attempt. All data feeds into the AI model.
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="grid-4" style="margin-bottom:2rem;" id="summaryGrid"></div>
+    <div class="card"><div class="card-title">Scan Provenance &amp; Collection Status</div><div class="kv-list" id="scanMetaKV"></div></div>
+
+    <!-- DNS -->
+    <div class="card">
+      <div class="card-title">DNS Enumeration</div>
+      <div class="kv-list" id="dnsKV"></div>
+      <div style="margin-top:1.2rem;" id="subdomainSection"></div>
+    </div>
+
+    <!-- Email Security (SPF/DMARC) -->
+    <div class="card">
+      <div class="card-title">Email Security — SPF / DMARC / DKIM</div>
+      <div class="kv-list" id="emailSecKV"></div>
+      <div style="margin-top:1rem;" id="emailSecIssues"></div>
+    </div>
+
+    <!-- Zone Transfer -->
+    <div class="card">
+      <div class="card-title">DNS Zone Transfer Attempt</div>
+      <div class="kv-list" id="zoneKV"></div>
+    </div>
+
+    <!-- WHOIS -->
+    <div class="card">
+      <div class="card-title">WHOIS Information</div>
+      <div class="kv-list" id="whoisKV"></div>
+    </div>
+
+    <!-- SSL -->
+    <div class="card">
+      <div class="card-title">SSL / TLS Certificate Analysis</div>
+      <div class="kv-list" id="sslKV"></div>
+    </div>
+
+    <!-- Ports -->
+    <div class="card">
+      <div class="card-title">Port Scan Results</div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>Port</th><th>Protocol</th><th>Service</th><th>Product</th><th>Version</th></tr></thead>
+          <tbody id="portsTbl"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Banner Grabbing -->
+    <div class="card">
+      <div class="card-title">Service Banner Grabbing</div>
+      <div id="bannerSection"></div>
+    </div>
+
+    <!-- Tech -->
+    <div class="card">
+      <div class="card-title">Technology Fingerprinting</div>
+      <div class="kv-list" id="techKV"></div>
+      <div style="margin-top:1.2rem;" id="techHeaders"></div>
+    </div>
+
+    <!-- JS Libraries -->
+    <div class="card">
+      <div class="card-title">JavaScript Libraries Detected</div>
+      <div id="jsLibSection"></div>
+    </div>
+
+    <!-- Exposed Paths -->
+    <div class="card">
+      <div class="card-title">Exposed Sensitive Paths</div>
+      <div id="exposedPathsSection"></div>
+    </div>
+
+    <!-- IP Intelligence -->
+    <div class="card">
+      <div class="card-title">IP Intelligence &amp; ASN</div>
+      <div class="kv-list" id="ipIntelKV"></div>
+      <div style="margin-top:1.2rem;" id="reverseIpSection"></div>
+    </div>
+
+    <!-- WAF & HTTP Methods -->
+    <div class="card">
+      <div class="card-title">WAF Detection &amp; HTTP Methods</div>
+      <div class="kv-list" id="wafKV"></div>
+    </div>
+
+    <!-- CORS -->
+    <div class="card">
+      <div class="card-title">CORS Configuration</div>
+      <div class="kv-list" id="corsKV"></div>
+    </div>
+
+    <!-- Clickjacking & Open Redirect -->
+    <div class="card">
+      <div class="card-title">Clickjacking &amp; Open Redirect</div>
+      <div class="kv-list" id="vulnKV"></div>
+    </div>
+
+    <!-- Cookie Security -->
+    <div class="card">
+      <div class="card-title">Cookie Security Analysis</div>
+      <div class="kv-list" id="cookieKV"></div>
+      <div style="margin-top:1rem;" id="cookieIssues"></div>
+    </div>
+
+    <!-- Redirect Chain -->
+    <div class="card">
+      <div class="card-title">HTTP Redirect Chain</div>
+      <div class="kv-list" id="redirectKV"></div>
+    </div>
+
+    <!-- Emails -->
+    <div class="card">
+      <div class="card-title">Harvested Email Addresses</div>
+      <div id="emailSection"></div>
+    </div>
+
+    <!-- API Endpoints -->
+    <div class="card">
+      <div class="card-title">Discovered API Endpoints</div>
+      <div id="apiSection"></div>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;gap:0.8rem;margin-top:1.5rem;">
+      <button class="btn btn-outline btn-sm" id="pdfBtn2" style="display:none;" onclick="downloadPdf()">⬇ Download PDF</button>
+      <button class="btn btn-primary btn-lg" onclick="window.location.href='/prediction'">Continue to AI Prediction →</button>
+    </div>
+
+  </div>
+</div>
+
+<footer class="footer">
+  <span class="footer-left">AIRECON AI Engine v1.1.0 &nbsp;·&nbsp; Python + Flask</span>
+  <span style="font-size:0.78rem;color:var(--text3);"><a href="/about" style="color:var(--text3);">About</a></span>
+  <span class="footer-right">Authorized Testing Only</span>
+</footer>
+
+<script>
+let pdfName = "";
+function safeText(value) {
+  return String(value ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\"/g,"&quot;").replace(/'/g,"&#39;");
+}
+
+function kv(key, val) {
+  return `<div class="kv-row"><div class="kv-key">${key}</div><div class="kv-val">${val||"N/A"}</div></div>`;
+}
+function risk(level) {
+  const c = level==="High"?"var(--red)":level==="Medium"?"var(--yellow)":"var(--text2)";
+  return `<span style="color:${c};font-weight:700;">${level}</span>`;
+}
+function empty(msg) {
+  return `<span style="font-size:0.85rem;color:var(--text3);">${msg}</span>`;
+}
+
+window.onload = function() {
+  const raw = localStorage.getItem("airecon_result");
+  if (!raw) { document.getElementById("noData").style.display="block"; return; }
+
+  const data = JSON.parse(raw);
+  pdfName = localStorage.getItem("airecon_pdf")||"";
+  document.getElementById("mainContent").style.display = "block";
+
+  document.getElementById("pageTitle").textContent    = data.meta?.domain||"unknown";
+  document.getElementById("pageSubtitle").textContent = `Scanned on ${data.meta?.scan_time||""}`;
+
+  if (pdfName) {
+    document.getElementById("pdfBtn").style.display  = "inline-flex";
+    document.getElementById("pdfBtn2").style.display = "inline-flex";
+  }
+
+  const dns   = data.dns||{};
+  const ssl   = data.ssl||{};
+  const ports = data.ports||{};
+  const tech  = data.tech||{};
+  const adv   = data.advanced||{};
+  const subs  = dns.subdomains||[];
+  const openP = ports.open_ports||[];
+  const missH = tech.security_headers?.missing||[];
+  const modulesCompleted = Number(data.meta?.modules_completed||0);
+  const modulesTotal = Number(data.meta?.modules_total||0);
+  const scanMeta = data.meta||{};
+  const moduleStatus = scanMeta.module_observability||{};
+  document.getElementById("scanMetaKV").innerHTML =
+    kv("Scan ID", safeText(scanMeta.scan_id||"N/A")) +
+    kv("Schema / Tool", `${safeText(scanMeta.recon_schema_version||"N/A")} / ${safeText(scanMeta.tool_version||"N/A")}`) +
+    kv("Started (UTC)", safeText(scanMeta.scan_started_at_utc||"N/A")) +
+    kv("Completed (UTC)", safeText(scanMeta.scan_completed_at_utc||scanMeta.scan_time_utc||"N/A")) +
+    kv("Duration", `${scanMeta.duration_ms||"N/A"} ms`) +
+    kv("Authorization acknowledgement", scanMeta.authorization_acknowledged ? "Confirmed by operator" : "Not recorded") +
+    kv("Module data available", Object.entries(moduleStatus).map(([name,ok])=>`${safeText(name)}: ${ok?"available":"unavailable"}`).join(" · ")||"Status not recorded");
+
+  // ── Summary ──────────────────────────────────────────
+  const wafDet = adv.waf?.waf_detected;
+  document.getElementById("summaryGrid").innerHTML = `
+    <div class="stat-box"><span class="stat-num">${subs.length}</span><span class="stat-label">Subdomains</span></div>
+    <div class="stat-box"><span class="stat-num">${openP.length}</span><span class="stat-label">Open Ports</span></div>
+    <div class="stat-box"><span class="stat-num" style="color:${ssl.has_ssl?'var(--black)':'var(--text3)'}">${ssl.has_ssl?"Observed":"Not observed"}</span><span class="stat-label">TLS Certificate</span></div>
+    <div class="stat-box"><span class="stat-num" style="color:${missH.length>3?'var(--red)':'var(--text)'}">${missH.length}</span><span class="stat-label">Missing Headers</span></div>
+    <div class="stat-box"><span class="stat-num">${modulesCompleted}/${modulesTotal||6}</span><span class="stat-label">Recon modules with data</span></div>`;
+
+  // ── DNS ──────────────────────────────────────────────
+  document.getElementById("dnsKV").innerHTML =
+    kv("IP Address",   `<span class="tbl-mono">${dns.IP||"N/A"}</span>`) +
+    kv("A Records",    (dns.A||[]).map(r=>`<span class="tbl-mono">${r}</span>`).join(" &nbsp;")||"None") +
+    kv("AAAA Records", (dns.AAAA||[]).join(", ")||"None") +
+    kv("NS Records",   (dns.NS||[]).join(", ")||"None") +
+    kv("MX Records",   (dns.MX||[]).join(", ")||"None") +
+    kv("SOA",          (dns.SOA||[]).join(", ")||"None") +
+    kv("CAA",          (dns.CAA||[]).join(", ")||"None") +
+    kv("TXT Records",  `${(dns.TXT||[]).length} records found`) +
+    kv("CNAME",        (dns.CNAME||[]).join(", ")||"None");
+
+  if (subs.length) {
+    document.getElementById("subdomainSection").innerHTML =
+      `<div style="font-size:0.72rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:0.6rem;">Subdomains (${subs.length}) — wordlist + crt.sh</div>
+       <div class="tags">${subs.map(s=>`<span class="tag" title="${s.ip||''}">${s.subdomain}</span>`).join("")}</div>`;
+  }
+
+  // ── Email Security ────────────────────────────────────
+  const es = dns.email_security||{};
+  document.getElementById("emailSecKV").innerHTML =
+    kv("SPF Record",      es.spf||"Not found") +
+    kv("DMARC Record",    es.dmarc||"Not found") +
+    kv("DKIM Selectors",  es.dkim_selectors?.length ? es.dkim_selectors.map(d=>d.selector).join(", ") : "None found") +
+    kv("Email Spoofable", es.email_spoofable ? `<span style="color:var(--red);font-weight:700;">YES — High Risk</span>` : '<span style="font-weight:600;">No</span>');
+
+  const allEmailIssues = [...(es.spf_issues||[]), ...(es.dmarc_issues||[])];
+  document.getElementById("emailSecIssues").innerHTML = allEmailIssues.length
+    ? allEmailIssues.map(i=>`<div style="font-size:0.85rem;color:var(--red);padding:0.3rem 0;border-bottom:1px solid var(--border);">• ${i}</div>`).join("")
+    : empty("No email security issues found");
+
+  // ── Zone Transfer ─────────────────────────────────────
+  const zt = dns.zone_transfer||{};
+  document.getElementById("zoneKV").innerHTML =
+    kv("Attempted",   `${zt.attempted||0} nameservers`) +
+    kv("Vulnerable",  zt.vulnerable ? `<span style="color:var(--red);font-weight:700;">YES — CRITICAL: Zone data exposed</span>` : '<span style="font-weight:600;">No — Properly secured</span>');
+
+  // ── WHOIS ─────────────────────────────────────────────
+  const w = data.whois||{};
+  document.getElementById("whoisKV").innerHTML =
+    [["Domain Name","domain_name"],["Registrar","registrar"],["Created","creation_date"],
+     ["Expires","expiration_date"],["Updated","updated_date"],["Org","org"],
+     ["Country","country"],["DNSSEC","dnssec"]]
+    .map(([k,v])=>kv(k, w[v])).join("");
+
+  // ── SSL ──────────────────────────────────────────────
+  const s = data.ssl||{};
+  document.getElementById("sslKV").innerHTML =
+    kv("Has SSL",          `<span style="color:${s.has_ssl?'var(--black)':'var(--red)'};font-weight:700;">${s.has_ssl?"✓ Secured":"✗ No SSL"}</span>`) +
+    kv("Subject",          s.subject||"N/A") +
+    kv("Issuer",           s.issuer||"N/A") +
+    kv("Issued On",        s.issued_on||"N/A") +
+    kv("Expires On",       s.expires_on||"N/A") +
+    kv("Days Remaining",   `<span style="color:${(s.days_remaining||999)<30?'var(--red)':'var(--black)'};font-weight:700;">${s.days_remaining||"N/A"} days</span>`) +
+    kv("Cipher Suite",     `<span class="tbl-mono">${s.cipher_suite||"N/A"}</span>`) +
+    kv("Supported TLS",    (s.supported_tls||[]).join(", ")||"N/A") +
+    kv("Weak Cipher",      s.weak_cipher ? `<span style="color:var(--red);font-weight:700;">YES — Vulnerable</span>` : "No") +
+    kv("Old TLS (1.0/1.1)",s.old_tls_enabled ? `<span style="color:var(--red);font-weight:700;">YES — Downgrade Risk</span>` : "No") +
+    kv("SAN Domains",      (s.san_domains||[]).slice(0,5).join(", ")||"None");
+
+  // ── Ports ─────────────────────────────────────────────
+  const tbody = document.getElementById("portsTbl");
+  tbody.innerHTML = openP.length
+    ? openP.map(p=>`<tr><td><span class="tbl-mono">${p.port}</span></td><td>${p.protocol}</td><td>${p.service}</td><td>${p.product||"—"}</td><td>${p.version||"—"}</td></tr>`).join("")
+    : `<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:2rem;">No open ports found</td></tr>`;
+
+  // ── Banners ───────────────────────────────────────────
+  const banners = adv.banners||[];
+  document.getElementById("bannerSection").innerHTML = banners.length
+    ? `<div class="kv-list">${banners.map(b=>kv(`Port ${b.port}`, `<span class="tbl-mono" style="font-size:0.78rem;">${b.banner}</span>`)).join("")}</div>`
+    : empty("No banners grabbed — ports may be filtered");
+
+  // ── Tech ─────────────────────────────────────────────
+  const t   = tech;
+  const cms = t.cms_detected||[];
+  const meta = t.meta_info||{};
+  document.getElementById("techKV").innerHTML =
+    kv("Page Title",      meta.title||"N/A") +
+    kv("Generator",       meta.generator||"N/A") +
+    kv("Server",          t.server?.server||"N/A") +
+    kv("Powered By",      t.server?.powered_by||"N/A") +
+    kv("CMS / Frameworks",cms.length ? `<div class="tags">${cms.map(c=>`<span class="tag">${c}</span>`).join("")}</div>` : "None detected") +
+    kv("Final URL",       t.final_url||"N/A");
+  const observed = t.observed_signals||{};
+  const loginSignal = observed.login_page_marker||{};
+  const apiSignal = observed.api_surface_marker||{};
+  const collection = t.collection||{};
+  document.getElementById("techKV").innerHTML +=
+    kv("Login marker", loginSignal.value ? `Observed (${(loginSignal.evidence||[]).map(safeText).join(", ")})` : "Not observed") +
+    kv("Default-page marker", observed.default_page_marker?.value ? `Observed (${(observed.default_page_marker.evidence||[]).map(safeText).join(", ")})` : "Not observed") +
+    kv("API-like paths", apiSignal.count||0) +
+    kv("Homepage response", `${collection.response_bytes_observed||0} bytes sampled · ${collection.duration_ms||"N/A"} ms`) +
+    kv("Redirect hops / sampled limit", `${collection.redirect_hops??"N/A"} / ${collection.response_truncated_at_bytes||"not truncated"}`) +
+    kv("Checked at (UTC)", collection.checked_at_utc||"N/A");
+
+  const missing = t.security_headers?.missing||[];
+  const pres    = t.security_headers?.present||[];
+  const mwr     = t.security_headers?.missing_with_risk||[];
+  document.getElementById("techHeaders").innerHTML = `
+    <div style="margin-bottom:1rem;">
+      <div style="font-size:0.72rem;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:0.6rem;">Missing Headers (${missing.length}) — Security Score: ${t.security_headers?.score||"N/A"}</div>
+      ${mwr.map(h=>`<div style="display:flex;justify-content:space-between;padding:0.35rem 0;border-bottom:1px solid var(--border);font-size:0.83rem;"><span style="color:var(--red);">${h.header}</span><span style="color:var(--text3);font-size:0.78rem;">${h.risk}</span></div>`).join("")||empty("None")}
+    </div>
+    <div>
+      <div style="font-size:0.72rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:0.5rem;">Present Headers (${pres.length})</div>
+      <div class="tags">${pres.map(h=>`<span class="tag">${h}</span>`).join("")||empty("None")}</div>
+    </div>`;
+
+  // ── JS Libraries ─────────────────────────────────────
+  const jsLibs = t.js_libraries||{};
+  const jsKeys = Object.keys(jsLibs);
+  document.getElementById("jsLibSection").innerHTML = jsKeys.length
+    ? `<div class="kv-list">${jsKeys.map(lib=>kv(lib, `v${jsLibs[lib]}`)).join("")}</div>`
+    : empty("No versioned JS libraries detected");
+
+  // ── Exposed Paths ─────────────────────────────────────
+  const paths = t.exposed_paths||[];
+  document.getElementById("exposedPathsSection").innerHTML = paths.length
+    ? `<p style="font-size:0.76rem;color:var(--text3);margin-bottom:0.65rem;">HEAD-only checks; a returned path is a candidate for manual review, not a confirmed exposure.</p><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Path</th><th>Status</th><th>Signal</th></tr></thead><tbody>
+        ${paths.map(p=>`<tr><td><span class="tbl-mono">${safeText(p.path)}</span></td><td>${p.status}</td><td style="color:var(--yellow);font-weight:700;">Review candidate</td></tr>`).join("")}
+       </tbody></table></div>`
+    : empty("No sensitive paths exposed");
+
+  // ── IP Intelligence ───────────────────────────────────
+  const intel = adv.ip_intel||{};
+  document.getElementById("ipIntelKV").innerHTML =
+    kv("IP",        intel.ip||dns.IP||"N/A") +
+    kv("Hostname",  intel.hostname||"N/A") +
+    kv("ASN",       intel.asn||"N/A") +
+    kv("ISP / Org", intel.isp||"N/A") +
+    kv("City",      intel.city||"N/A") +
+    kv("Region",    intel.region||"N/A") +
+    kv("Country",   intel.country||"N/A") +
+    kv("Timezone",  intel.timezone||"N/A") +
+    kv("Coordinates",intel.loc||"N/A");
+
+  const revDomains = adv.reverse_ip||[];
+  document.getElementById("reverseIpSection").innerHTML = revDomains.length
+    ? `<div style="font-size:0.72rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:0.6rem;">Co-hosted Domains on Same Server (${revDomains.length})</div>
+       <div class="tags">${revDomains.map(d=>`<span class="tag">${d}</span>`).join("")}</div>`
+    : "";
+
+  // ── WAF & HTTP Methods ────────────────────────────────
+  const waf     = adv.waf||{};
+  const methods = adv.http_methods||{};
+  document.getElementById("wafKV").innerHTML =
+    kv("WAF Detected",     waf.waf_detected ? `<span style="color:var(--yellow);font-weight:700;">${(waf.waf_names||[]).join(", ")}</span>` : "None detected") +
+    kv("Allowed Methods",  (methods.allowed_methods||[]).join(", ")||"N/A") +
+    kv("Dangerous Methods",methods.dangerous_methods?.length ? `<span style="color:var(--red);font-weight:700;">${methods.dangerous_methods.join(", ")}</span>` : "None") +
+    kv("HTTP Risk",        risk(methods.risk||"Low"));
+
+  // ── CORS ─────────────────────────────────────────────
+  const cors = adv.cors||{};
+  document.getElementById("corsKV").innerHTML =
+    kv("CORS Enabled",   cors.cors_enabled ? "Yes" : "No") +
+    kv("Misconfigured",  cors.misconfigured ? `<span style="color:var(--red);font-weight:700;">YES — ${cors.details}</span>` : "No") +
+    kv("ACAO Header",    cors.acao_header||"Not set");
+
+  // ── Clickjacking & Open Redirect ──────────────────────
+  const cj = adv.clickjacking||{};
+  const or = adv.open_redirect||{};
+  document.getElementById("vulnKV").innerHTML =
+    kv("Clickjacking",    cj.vulnerable ? `<span style="color:var(--red);font-weight:700;">VULNERABLE — ${cj.details}</span>` : `<span style="font-weight:600;">Protected</span> — ${cj.details||""}`) +
+    kv("Open Redirect",   or.vulnerable ? `<span style="color:var(--red);font-weight:700;">VULNERABLE — ${or.vulnerable_params?.length} param(s) affected</span>` : "Not detected");
+
+  // ── Cookies ───────────────────────────────────────────
+  const cookies = adv.cookie_analysis||{};
+  document.getElementById("cookieKV").innerHTML =
+    kv("Total Cookies",  cookies.total||0) +
+    kv("Issues Found",   cookies.issue_count ? `<span style="color:var(--red);font-weight:700;">${cookies.issue_count} issues</span>` : "None");
+
+  const cookieIssues = cookies.issues||[];
+  document.getElementById("cookieIssues").innerHTML = cookieIssues.length
+    ? cookieIssues.map(i=>`<div style="font-size:0.85rem;color:var(--red);padding:0.3rem 0;border-bottom:1px solid var(--border);">• ${i}</div>`).join("")
+    : empty("No cookie security issues");
+
+  // ── Redirects ─────────────────────────────────────────
+  const redir = adv.redirects||{};
+  document.getElementById("redirectKV").innerHTML =
+    kv("HTTP to HTTPS", redir.http_to_https ? "Yes" : `<span style="color:var(--red);font-weight:700;">No — Missing redirect</span>`) +
+    kv("Total Hops",    redir.hops||0) +
+    kv("Final URL",     `<span class="tbl-mono">${redir.final_url||"N/A"}</span>`);
+
+  // ── Emails ────────────────────────────────────────────
+  const emails = adv.harvested_emails||[];
+  document.getElementById("emailSection").innerHTML = emails.length
+    ? `<div class="tags">${emails.map(e=>`<span class="tag">${e}</span>`).join("")}</div>`
+    : empty("No email addresses found");
+
+  // ── API Endpoints ─────────────────────────────────────
+  const apis = tech.api_endpoints||[];
+  document.getElementById("apiSection").innerHTML = apis.length
+    ? `<div class="tags">${apis.map(a=>`<span class="tag tbl-mono" style="font-size:0.75rem;">${safeText(a)}</span>`).join("")}</div>`
+    : empty("No API endpoints discovered");
+};
+
+function downloadPdf() {
+  if (pdfName) window.location.href = `/api/download/${pdfName}`;
+}
+</script>
+</body>
+</html>

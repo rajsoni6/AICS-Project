@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AIRECON — Target Scanner</title>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+
+{% include '_nav.html' %}
+
+<div class="page">
+
+  <!-- About Strip -->
+  <div class="about-strip">
+    <div class="about-strip-item"><span class="about-strip-dot"></span><strong>AIRECON</strong> — AI-Powered Cybersecurity Intelligence</div>
+    <div class="about-strip-item"><span class="about-strip-dot"></span>Built with Python · Flask · XGBoost · Nmap</div>
+    <div class="about-strip-item"><span class="about-strip-dot"></span>OWASP Top 10 · Automated Recon · PDF Reports</div>
+  </div>
+
+  <div class="page-header">
+    <div class="page-tag">Phase 1 — Reconnaissance</div>
+    <h1>Target Scanner</h1>
+    <p>Enter a domain to run automated DNS, WHOIS, SSL, port scan, and technology fingerprinting — all in one click.</p>
+  </div>
+
+  <!-- AI Info Banner -->
+  <div class="ai-info-banner">
+    <div class="ai-info-content">
+      <div class="ai-info-title">How the AI Works</div>
+      <div class="ai-info-text">
+        AIRECON collects DNS, TLS, port, and web-configuration signals, then uses its current experimental model to rank OWASP risk categories. Predictions are prioritization signals, not confirmed vulnerabilities; verify each finding before reporting it.
+      </div>
+    </div>
+  </div>
+
+  <!-- Input Card -->
+  <div class="card">
+    <div class="card-title">Target Configuration</div>
+    <div class="form-group">
+      <label class="form-label">Domain / Target</label>
+      <input type="text" id="domainInput" class="form-input" placeholder="example.com" autocomplete="off"/>
+    </div>
+    <label class="scope-confirm"><input type="checkbox" id="authorizationCheck"/><span>I own this target or have explicit permission to assess it.</span></label>
+    <div style="display:flex; gap:0.8rem; flex-wrap:wrap; align-items:center;">
+      <button class="btn btn-primary btn-lg" id="scanBtn" onclick="startScan()">
+        ▶&nbsp; Start Reconnaissance
+      </button>
+      <span style="font-size:0.82rem; color:var(--text3);">Runs six authorized recon modules automatically</span>
+    </div>
+    <div class="alert alert-warn" style="margin-top:1.4rem; margin-bottom:0;">
+      <span>⚠</span>
+      <span>Only scan domains you have <strong>explicit written permission</strong> to test. Unauthorized scanning is illegal and unethical.</span>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-wrap" id="progressBox" style="display:none;">
+    <div class="progress-top">
+      <div class="spinner"></div>
+      <span class="progress-label" id="progressText">Initializing AIRECON Engine...</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
+    <div class="progress-steps" id="progressSteps"></div>
+  </div>
+
+  <!-- What AIRECON Does -->
+  <div class="card" style="margin-top:1.5rem;">
+    <div class="card-title">What AIRECON Does</div>
+    <div class="grid-2" style="gap:1.2rem;">
+      <div style="display:flex;gap:0.9rem;align-items:flex-start;">
+        <span style="color:var(--black);font-size:1rem;margin-top:3px;">◆</span>
+        <div>
+          <div style="font-weight:600;font-size:0.9rem;margin-bottom:0.25rem;color:var(--text);">DNS Enumeration</div>
+          <div style="font-size:0.82rem;color:var(--text2);line-height:1.6;">A, MX, NS, TXT, AAAA records + subdomain discovery</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:0.9rem;align-items:flex-start;">
+        <span style="color:var(--black);font-size:1rem;margin-top:3px;">◆</span>
+        <div>
+          <div style="font-weight:600;font-size:0.9rem;margin-bottom:0.25rem;color:var(--text);">WHOIS Lookup</div>
+          <div style="font-size:0.82rem;color:var(--text2);line-height:1.6;">Registrar, creation date, expiry, org, country info</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:0.9rem;align-items:flex-start;">
+        <span style="color:var(--black);font-size:1rem;margin-top:3px;">◆</span>
+        <div>
+          <div style="font-weight:600;font-size:0.9rem;margin-bottom:0.25rem;color:var(--text);">SSL/TLS Analysis</div>
+          <div style="font-size:0.82rem;color:var(--text2);line-height:1.6;">Certificate validity, issuer, cipher suite, expiry date</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:0.9rem;align-items:flex-start;">
+        <span style="color:var(--black);font-size:1rem;margin-top:3px;">◆</span>
+        <div>
+          <div style="font-weight:600;font-size:0.9rem;margin-bottom:0.25rem;color:var(--text);">Port Scanning</div>
+          <div style="font-size:0.82rem;color:var(--text2);line-height:1.6;">14 common ports with service & version detection</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:0.9rem;align-items:flex-start;">
+        <span style="color:var(--black);font-size:1rem;margin-top:3px;">◆</span>
+        <div>
+          <div style="font-weight:600;font-size:0.9rem;margin-bottom:0.25rem;color:var(--text);">Tech Fingerprinting</div>
+          <div style="font-size:0.82rem;color:var(--text2);line-height:1.6;">CMS, server stack, frameworks, security headers</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:0.9rem;align-items:flex-start;">
+        <span style="color:var(--black);font-size:1rem;margin-top:3px;">◆</span>
+        <div>
+          <div style="font-weight:600;font-size:0.9rem;margin-bottom:0.25rem;color:var(--text);">PDF Report</div>
+          <div style="font-size:0.82rem;color:var(--text2);line-height:1.6;">Auto-generated professional recon + pentest report</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Previous Scans -->
+  <div class="card">
+    <div class="card-title">Previous Scans</div>
+    <div id="prevScans"></div>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <span class="footer-left">AIRECON AI Engine v1.1.0 &nbsp;·&nbsp; Python + Flask + XGBoost</span>
+  <span style="font-size:0.78rem;color:var(--text3);"><a href="/about" style="color:var(--text3);">About</a></span>
+  <span class="footer-right">Authorized Testing Only</span>
+</footer>
+
+<script>
+const STEPS = ["DNS Recon","WHOIS Lookup","SSL Analysis","Port Scan","Tech Fingerprint","AI Prediction","Pentest Guide","Generating PDF"];
+let currentDomain = "", pollInterval = null;
+
+function startScan() {
+  const domain = document.getElementById("domainInput").value.trim();
+  if (!domain) { alert("Please enter a domain."); return; }
+  if (!document.getElementById("authorizationCheck").checked) { alert("Confirm that you are authorized to assess this target."); return; }
+  currentDomain = domain;
+  localStorage.setItem("airecon_domain", domain);
+  localStorage.removeItem("airecon_result");
+  localStorage.removeItem("airecon_predictions");
+  localStorage.removeItem("airecon_guidance");
+  localStorage.removeItem("airecon_pdf");
+
+  document.getElementById("scanBtn").disabled = true;
+  document.getElementById("scanBtn").innerHTML = '<div class="spinner" style="width:14px;height:14px;border-width:2px;"></div>&nbsp; Scanning...';
+  showProgress(0, "Starting AIRECON Engine...");
+
+  fetch("/api/scan", {
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({domain, authorized:true})
+  }).then(async r=>{
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || "Could not start the scan.");
+    currentDomain = data.domain || domain;
+    localStorage.setItem("airecon_domain", currentDomain);
+    pollStatus();
+  })
+    .catch(e=>{ alert("Error: "+e); resetBtn(); });
+}
+
+function pollStatus() {
+  let step = 0;
+  pollInterval = setInterval(()=>{
+    fetch(`/api/status/${encodeURIComponent(currentDomain)}`).then(r=>r.json()).then(data=>{
+      if (step < STEPS.length) {
+        showProgress(Math.round(((step+1)/STEPS.length)*95), `Running: ${STEPS[step]}`);
+        markStep(step); step++;
+      }
+      if (data.status === "done") {
+        clearInterval(pollInterval);
+        showProgress(100, "Scan Complete!");
+        localStorage.setItem("airecon_result",      JSON.stringify(data.result));
+        localStorage.setItem("airecon_predictions", JSON.stringify(data.predictions));
+        localStorage.setItem("airecon_guidance",    JSON.stringify(data.guidance));
+        if (data.pdf_name) localStorage.setItem("airecon_pdf", data.pdf_name);
+        setTimeout(()=>{ window.location.href = "/recon"; }, 800);
+      } else if (data.status === "error") {
+        clearInterval(pollInterval);
+        alert("Scan error: " + (data.error||"Unknown"));
+        resetBtn();
+        document.getElementById("progressBox").style.display = "none";
+      }
+    });
+  }, 2500);
+}
+
+function showProgress(pct, text) {
+  const box = document.getElementById("progressBox");
+  box.style.display = "block";
+  document.getElementById("progressText").textContent = text;
+  document.getElementById("progressBar").style.width  = pct + "%";
+  if (pct === 0) {
+    document.getElementById("progressSteps").innerHTML =
+      STEPS.map(s=>`<span class="p-step">${s}</span>`).join("");
+  }
+}
+function markStep(idx) {
+  const items = document.querySelectorAll(".p-step");
+  if (items[idx-1]) items[idx-1].classList.replace("active","done");
+  if (items[idx])   items[idx].classList.add("active");
+}
+function resetBtn() {
+  const btn = document.getElementById("scanBtn");
+  btn.disabled = false;
+  btn.innerHTML = "▶&nbsp; Start Reconnaissance";
+}
+
+function loadPrevScans() {
+  fetch("/api/reports").then(r=>r.json()).then(data=>{
+    const el   = document.getElementById("prevScans");
+    const pdfs = data.pdf||[], jsons = data.json||[];
+    if (!pdfs.length && !jsons.length) {
+      el.innerHTML = '<div class="empty"><div class="empty-icon">📋</div><p>No previous scans found.</p></div>';
+      return;
+    }
+    let html = '<div style="display:grid;gap:0.6rem;">';
+    pdfs.forEach(f=>{
+      html += `<div style="display:flex;align-items:center;justify-content:space-between;padding:0.85rem 1.1rem;background:var(--bg2);border-radius:var(--radius);border:1px solid var(--border);">
+        <span style="font-size:0.875rem;color:var(--text);">📄 ${f}</span>
+        <a href="/api/download/${f}" class="btn btn-sm btn-outline">⬇ PDF</a>
+      </div>`;
+    });
+    html += '</div>';
+    el.innerHTML = html;
+  });
+}
+
+window.onload = ()=>{ loadPrevScans(); };
+</script>
+</body>
+</html>

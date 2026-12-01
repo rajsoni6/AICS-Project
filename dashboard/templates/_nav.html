@@ -1,0 +1,15 @@
+<nav class="navbar">
+  <a href="/" class="nav-logo" aria-label="AIRECON home">AIRE<span>CON</span></a>
+  <div class="nav-primary">
+    <a href="/" class="nav-link{% if request.path == '/' %} active{% endif %}">Home</a>
+    <a href="/about" class="nav-link{% if request.path == '/about' %} active{% endif %}">About</a>
+  </div>
+  <div class="nav-spacer"></div>
+  <div class="nav-phases">
+    <span class="nav-phases-label">PHASES</span>
+    <a href="/scan" class="phase-link{% if request.path == '/scan' %} active{% endif %}"><span>01</span>Scan</a>
+    <a href="/recon" class="phase-link{% if request.path == '/recon' %} active{% endif %}"><span>02</span>Recon</a>
+    <a href="/prediction" class="phase-link{% if request.path == '/prediction' %} active{% endif %}"><span>03</span>AI Risk</a>
+    <a href="/pentest" class="phase-link{% if request.path == '/pentest' %} active{% endif %}"><span>04</span>Guide</a>
+  </div>
+</nav>

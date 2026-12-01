@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="AIRECON combines automated reconnaissance, AI-assisted OWASP risk prediction, and guided security testing in one workflow."/>
+  <title>AIRECON — AI Cybersecurity Intelligence</title>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+{% include '_nav.html' %}
+
+<main class="home-shell">
+  <section class="home-hero">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="eyebrow-dot"></span> AI-POWERED CYBERSECURITY INTELLIGENCE</div>
+      <h1>See your attack surface.<br/><span>Know what to secure next.</span></h1>
+      <p class="hero-lede">AIRECON turns domain reconnaissance into a clear, prioritized security workflow — combining asset discovery, machine-learning risk signals, and practical testing guidance.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" href="/scan">Start a security assessment <span aria-hidden="true">→</span></a>
+        <a class="btn btn-secondary btn-lg" href="/about">Explore the project</a>
+      </div>
+      <div class="hero-note"><span class="status-pip"></span> Built for authorized security assessments</div>
+    </div>
+    <div class="hero-visual" aria-label="AIRECON assessment workflow preview">
+      <div class="visual-top"><div><span class="mini-label">ASSESSMENT WORKFLOW</span><strong>From domain to direction</strong></div><span class="visual-mark">A</span></div>
+      <div class="visual-domain"><span class="domain-icon">◎</span><div><small>ASSESSMENT TARGET</small><strong>Your authorized domain</strong></div><span class="ready-pill">READY</span></div>
+      <div class="visual-flow">
+        <div class="flow-item"><span class="flow-number">01</span><span class="flow-symbol">⌕</span><div><strong>Reconnaissance</strong><small>Map the visible attack surface</small></div><span class="flow-check">✓</span></div>
+        <div class="flow-connector"></div>
+        <div class="flow-item"><span class="flow-number">02</span><span class="flow-symbol">✳</span><div><strong>AI risk signals</strong><small>Prioritize OWASP categories</small></div><span class="flow-check">✓</span></div>
+        <div class="flow-connector"></div>
+        <div class="flow-item"><span class="flow-number">03</span><span class="flow-symbol">↗</span><div><strong>Testing guidance</strong><small>Plan checks and remediation</small></div><span class="flow-check">✓</span></div>
+      </div>
+      <div class="visual-foot"><span>One connected workflow</span><span>01 / 03</span></div>
+    </div>
+  </section>
+
+  <section class="home-facts" aria-label="Project capabilities">
+    <div><strong>01</strong><span>Automated reconnaissance</span></div><div><strong>02</strong><span>OWASP-aligned risk signals</span></div><div><strong>03</strong><span>Actionable test guidance</span></div><div><strong>PDF</strong><span>Shareable assessment report</span></div>
+  </section>
+
+  <section class="home-section" id="project">
+    <div class="section-intro"><div class="eyebrow">THE PROJECT</div><h2>Security context, connected from discovery to action.</h2><p>AIRECON is an AI-assisted cybersecurity assessment platform. It gathers public-facing technical signals for an authorized domain, turns them into structured features, and helps a tester decide what deserves attention first.</p></div>
+    <div class="project-card"><div class="project-card-icon">⌘</div><div><span class="mini-label">PROJECT INFORMATION</span><h3>AI Cybersecurity Intelligence System</h3><p>Built around a practical assessment loop: collect evidence, estimate risk areas, guide verification, and produce a readable report. Human review remains central to every finding.</p><a href="/about" class="text-link">View project details <span>→</span></a></div></div>
+  </section>
+
+  <section class="home-section problem-section" id="problem">
+    <div class="section-intro"><div class="eyebrow">PROBLEM STATEMENT & PROPOSAL</div><h2>Recon data is useful only when it leads to a next step.</h2></div>
+    <div class="problem-grid"><article class="info-card"><span class="card-index">THE CHALLENGE</span><h3>Fragmented, time-consuming assessments</h3><p>Reconnaissance results often arrive as disconnected DNS, certificate, port, and technology details. Reviewing that evidence and mapping it to likely security concerns can take time, making it harder to prioritize consistent follow-up checks.</p></article><article class="info-card proposal-card"><span class="card-index">THE PROPOSAL</span><h3>One evidence-led workflow</h3><p>AIRECON brings those signals into one workflow, applies an ML model to estimate OWASP risk categories, then offers tailored testing and remediation guidance with a consolidated report for human review.</p></article></div>
+  </section>
+
+  <section class="home-section" id="methodology">
+    <div class="section-heading"><div><div class="eyebrow">METHODOLOGY</div><h2>Four phases. A clear handoff at every step.</h2></div><p>Each phase turns its output into useful context for the next.</p></div>
+    <div class="method-grid">
+      <article class="method-card"><span class="method-step">PHASE 01</span><div class="method-icon">⌕</div><h3>Reconnaissance</h3><p>Collect DNS, WHOIS, SSL/TLS, port, and technology signals for the submitted domain.</p><span class="method-output">Structured recon data</span></article>
+      <article class="method-card"><span class="method-step">PHASE 02</span><div class="method-icon">✳</div><h3>AI risk prediction</h3><p>Extract features from recon results and score OWASP Top 10 categories using the trained model ensemble.</p><span class="method-output">Risk-ranked signals</span></article>
+      <article class="method-card"><span class="method-step">PHASE 03</span><div class="method-icon">↗</div><h3>Testing guidance</h3><p>Use the top signals to shape a focused methodology, recommended tools, and remediation suggestions.</p><span class="method-output">Reviewable test plan</span></article>
+      <article class="method-card"><span class="method-step">PHASE 04</span><div class="method-icon">▤</div><h3>Reporting</h3><p>Bring reconnaissance, risk estimates, and guidance together in downloadable assessment reports.</p><span class="method-output">PDF + JSON reports</span></article>
+    </div>
+  </section>
+
+  <section class="home-section novelty-section" id="novelty">
+    <div class="novelty-copy"><div class="eyebrow">WHAT MAKES IT DISTINCT</div><h2>From raw signals to a focused testing plan.</h2><p>AIRECON links automated recon, model-based prioritization, and contextual pentest guidance in a single product flow. Its aim is to help people move from “what did we find?” to “what should we verify and fix?”</p></div>
+    <div class="novelty-list"><div><span>01</span><p><strong>Context-aware handoff</strong>Recon findings inform the model features and guide generation.</p></div><div><span>02</span><p><strong>Ensemble-based signals</strong>MLP, Random Forest, and XGBoost combine into OWASP category scores.</p></div><div><span>03</span><p><strong>Action plus reporting</strong>Testing guidance and remediation context stay connected to assessment evidence.</p></div></div>
+  </section>
+
+  <section class="home-cta"><div><div class="eyebrow">READY TO EXPLORE AIRECON?</div><h2>Start with an authorized domain.</h2><p>Run reconnaissance, review the resulting signals, and follow the workflow at your own pace.</p></div><a class="btn btn-primary btn-lg" href="/scan">Open the scanner <span aria-hidden="true">→</span></a></section>
+</main>
+
+<footer class="footer"><span class="footer-left">AIRECON · AI Cybersecurity Intelligence System</span><span class="footer-right">Authorized testing only</span></footer>
+</body>
+</html>

@@ -1,0 +1,469 @@
+import os
+from datetime import datetime
+from reportlab.lib.pagesizes import A4
+from reportlab.lib import colors
+from reportlab.lib.units import cm
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.platypus import (
+    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
+    HRFlowable, PageBreak
+)
+from reportlab.lib.enums import TA_LEFT, TA_RIGHT, TA_CENTER
+from config.config import REPORTS_DIR, AI_NAME, VERSION
+from config.logger import logger
+
+# ── Black & White Palette ─────────────────────────────
+BLACK      = colors.HexColor("#000000")
+BLACK2     = colors.HexColor("#1a1a1a")
+WHITE      = colors.white
+GRAY1      = colors.HexColor("#f2f2f2")
+GRAY2      = colors.HexColor("#d0d0d0")
+GRAY3      = colors.HexColor("#888888")
+GRAY4      = colors.HexColor("#bbbbbb")
+RED        = colors.HexColor("#c0392b")
+RED_LIGHT  = colors.HexColor("#fdf3f2")
+
+# Full A4 width — no margins
+PW = A4[0]        # 595.27 pt
+PH = A4[1]        # 841.89 pt
+M  = 1.0*cm       # inner content padding inside tables
+W  = PW - 2*M     # table content width
+
+
+class PDFReportGenerator:
+
+    def __init__(self, recon_data: dict):
+        self.data   = recon_data
+        self.domain = recon_data.get("meta", {}).get("domain", "unknown")
+        self._setup_styles()
+
+    def _setup_styles(self):
+        self.s_title = ParagraphStyle(
+            "Title", fontSize=26, textColor=WHITE,
+            fontName="Helvetica-Bold", alignment=TA_LEFT, leading=32
+        )
+        self.s_subtitle = ParagraphStyle(
+            "Sub", fontSize=10, textColor=GRAY4,
+            fontName="Helvetica", alignment=TA_LEFT, leading=15
+        )
+        self.s_section = ParagraphStyle(
+            "Sec", fontSize=11, textColor=BLACK,
+            fontName="Helvetica-Bold", spaceBefore=0, spaceAfter=0,
+            letterSpacing=1.5
+        )
+        self.s_body = ParagraphStyle(
+            "Body", fontSize=9.5, textColor=BLACK2,
+            fontName="Helvetica", leading=14
+        )
+        self.s_small = ParagraphStyle(
+            "Small", fontSize=8.5, textColor=GRAY3,
+            fontName="Helvetica", leading=12
+        )
+        self.s_bold = ParagraphStyle(
+            "Bold", fontSize=10, textColor=BLACK,
+            fontName="Helvetica-Bold", spaceBefore=6
+        )
+        self.s_red = ParagraphStyle(
+            "Red", fontSize=9, textColor=RED,
+            fontName="Helvetica-Bold"
+        )
+
+    # ── Cover Header (full width, margin 0) ───────────────
+    def _cover(self):
+        scan_time = self.data.get("meta", {}).get("scan_time", "")
+        left_col = [
+            Paragraph(AI_NAME, self.s_title),
+            Paragraph("AI Cybersecurity Intelligence System", self.s_subtitle),
+            Paragraph(f"Penetration Test Report  ·  v{VERSION}", self.s_subtitle),
+        ]
+        right_col = [
+            Paragraph("Target:", ParagraphStyle("RL", fontSize=8, textColor=GRAY4, fontName="Helvetica", alignment=TA_RIGHT)),
+            Paragraph(self.domain, ParagraphStyle("RD", fontSize=13, textColor=WHITE, fontName="Helvetica-Bold", alignment=TA_RIGHT, leading=18)),
+            Paragraph(f"Date: {scan_time}", ParagraphStyle("RT", fontSize=8, textColor=GRAY4, fontName="Helvetica", alignment=TA_RIGHT)),
+            Paragraph("CONFIDENTIAL", ParagraphStyle("RC", fontSize=8, textColor=RED, fontName="Helvetica-Bold", alignment=TA_RIGHT, spaceBefore=4)),
+        ]
+        t = Table([[left_col, right_col]], colWidths=[PW*0.55, PW*0.45])
+        t.setStyle(TableStyle([
+            ("BACKGROUND",    (0,0), (-1,-1), BLACK),
+            ("VALIGN",        (0,0), (-1,-1), "MIDDLE"),
+            ("LEFTPADDING",   (0,0), (-1,-1), 0),
+            ("RIGHTPADDING",  (0,0), (-1,-1), 0),
+            ("TOPPADDING",    (0,0), (-1,-1), 0),
+            ("BOTTOMPADDING", (0,0), (-1,-1), 0),
+            ("LEFTPADDING",   (0,0), (0,-1), 20),
+            ("RIGHTPADDING",  (1,0), (1,-1), 20),
+            ("TOPPADDING",    (0,0), (-1,-1), 20),
+            ("BOTTOMPADDING", (0,0), (-1,-1), 18),
+        ]))
+        # thin white line below header
+        line = Table([[""]], colWidths=[PW])
+        line.setStyle(TableStyle([
+            ("BACKGROUND",    (0,0), (-1,-1), GRAY2),
+            ("LEFTPADDING",   (0,0), (-1,-1), 0),
+            ("RIGHTPADDING",  (0,0), (-1,-1), 0),
+            ("TOPPADDING",    (0,0), (-1,-1), 0),
+            ("BOTTOMPADDING", (0,0), (-1,-1), 0),
+            ("ROWHEIGHT",     (0,0), (-1,-1), 1),
+        ]))
+        return [t, line]
+
+    # ── Section Title (full width) ────────────────────────
+    def _section(self, title):
+        t = Table([[Paragraph(title.upper(), self.s_section)]], colWidths=[PW])
+        t.setStyle(TableStyle([
+            ("BACKGROUND",    (0,0), (-1,-1), BLACK),
+            ("LEFTPADDING",   (0,0), (-1,-1), M),
+            ("RIGHTPADDING",  (0,0), (-1,-1), M),
+            ("TOPPADDING",    (0,0), (-1,-1), 6),
+            ("BOTTOMPADDING", (0,0), (-1,-1), 6),
+        ]))
+        return [Spacer(1, 0.3*cm), t, Spacer(1, 0.15*cm)]
+
+    # ── KV Table (full width) ─────────────────────────────
+    def _kv(self, rows):
+        K = ParagraphStyle("K", fontSize=9, fontName="Helvetica-Bold", textColor=BLACK2)
+        V = ParagraphStyle("V", fontSize=9, fontName="Helvetica", textColor=BLACK2, leading=13)
+        data = [[Paragraph(str(k), K), Paragraph(str(v) if v else "N/A", V)] for k, v in rows]
+        t = Table(data, colWidths=[5*cm, PW-5*cm])
+        t.setStyle(TableStyle([
+            ("ROWBACKGROUNDS", (0,0), (-1,-1), [WHITE, GRAY1]),
+            ("GRID",           (0,0), (-1,-1), 0.4, GRAY2),
+            ("BACKGROUND",     (0,0), (0,-1),  GRAY1),
+            ("VALIGN",         (0,0), (-1,-1), "TOP"),
+            ("LEFTPADDING",    (0,0), (-1,-1), M),
+            ("RIGHTPADDING",   (0,0), (-1,-1), M),
+            ("TOPPADDING",     (0,0), (-1,-1), 4),
+            ("BOTTOMPADDING",  (0,0), (-1,-1), 4),
+        ]))
+        return t
+
+    # ── Data Table (full width) ───────────────────────────
+    def _table(self, headers, rows, col_widths=None):
+        TH = ParagraphStyle("TH", fontSize=9, fontName="Helvetica-Bold", textColor=WHITE)
+        TD = ParagraphStyle("TD", fontSize=9, fontName="Helvetica", textColor=BLACK2, leading=13)
+        data = [[Paragraph(str(h), TH) for h in headers]]
+        for row in rows:
+            data.append([Paragraph(str(c), TD) for c in row])
+        t = Table(data, colWidths=col_widths)
+        t.setStyle(TableStyle([
+            ("BACKGROUND",    (0,0), (-1,0),  BLACK),
+            ("ROWBACKGROUNDS",(0,1), (-1,-1), [WHITE, GRAY1]),
+            ("GRID",          (0,0), (-1,-1), 0.4, GRAY2),
+            ("VALIGN",        (0,0), (-1,-1), "TOP"),
+            ("LEFTPADDING",   (0,0), (-1,-1), M),
+            ("RIGHTPADDING",  (0,0), (-1,-1), M),
+            ("TOPPADDING",    (0,0), (-1,-1), 4),
+            ("BOTTOMPADDING", (0,0), (-1,-1), 4),
+        ]))
+        return t
+
+    # ── Summary ───────────────────────────────────────────
+    def _summary(self):
+        dns   = self.data.get("dns",      {})
+        ssl   = self.data.get("ssl",      {})
+        ports = self.data.get("ports",    {})
+        tech  = self.data.get("tech",     {})
+        adv   = self.data.get("advanced", {})
+        es    = dns.get("email_security", {})
+        return self._kv([
+            ["IP Address",            dns.get("IP", "N/A")],
+            ["Total Subdomains",       str(len(dns.get("subdomains", [])))],
+            ["Open Ports",             str(len(ports.get("open_ports", [])))],
+            ["SSL/TLS Status",         "Secured" if ssl.get("has_ssl") else "NOT Secured"],
+            ["SSL Days Remaining",     str(ssl.get("days_remaining", "N/A"))],
+            ["Supported TLS",          ", ".join(ssl.get("supported_tls", [])) or "N/A"],
+            ["Weak Cipher",            "YES" if ssl.get("weak_cipher") else "No"],
+            ["Old TLS (1.0/1.1)",      "YES — Vulnerable" if ssl.get("old_tls_enabled") else "No"],
+            ["Email Spoofable",        "YES — High Risk" if es.get("email_spoofable") else "No"],
+            ["Zone Transfer Vuln",     "YES — CRITICAL" if dns.get("zone_transfer", {}).get("vulnerable") else "No"],
+            ["WAF Detected",           ", ".join(adv.get("waf", {}).get("waf_names", [])) or "None"],
+            ["CORS Misconfigured",     "YES" if adv.get("cors", {}).get("misconfigured") else "No"],
+            ["Clickjacking",           "VULNERABLE" if adv.get("clickjacking", {}).get("vulnerable") else "Protected"],
+            ["Open Redirect",          "VULNERABLE" if adv.get("open_redirect", {}).get("vulnerable") else "Not detected"],
+            ["Dangerous HTTP Methods", ", ".join(adv.get("http_methods", {}).get("dangerous_methods", [])) or "None"],
+            ["Cookie Issues",          str(adv.get("cookie_analysis", {}).get("issue_count", 0))],
+            ["Exposed Paths",          str(len(tech.get("exposed_paths", [])))],
+            ["CMS Detected",           ", ".join(tech.get("cms_detected", [])) or "None"],
+            ["Missing Sec Headers",    str(len(tech.get("security_headers", {}).get("missing", [])))],
+            ["Server",                 tech.get("server", {}).get("server", "N/A")],
+            ["Hosting / ASN",          adv.get("ip_intel", {}).get("org", "N/A")],
+        ])
+
+    # ── DNS ───────────────────────────────────────────────
+    def _dns(self):
+        dns   = self.data.get("dns", {})
+        elems = self._section("DNS Enumeration")
+        elems.append(self._kv([
+            ["IP Address",   dns.get("IP", "N/A")],
+            ["A Records",    ", ".join(dns.get("A", [])) or "None"],
+            ["AAAA Records", ", ".join(dns.get("AAAA", [])) or "None"],
+            ["NS Records",   ", ".join(dns.get("NS", [])) or "None"],
+            ["MX Records",   ", ".join(dns.get("MX", [])) or "None"],
+            ["SOA",          ", ".join(dns.get("SOA", [])) or "None"],
+            ["CAA",          ", ".join(dns.get("CAA", [])) or "None"],
+            ["CNAME",        ", ".join(dns.get("CNAME", [])) or "None"],
+            ["TXT Records",  f"{len(dns.get('TXT', []))} records found"],
+        ]))
+        subs = dns.get("subdomains", [])
+        if subs:
+            elems.append(Spacer(1, 0.2*cm))
+            elems.append(Paragraph(f"Subdomains ({len(subs)}) — wordlist + crt.sh:", self.s_bold))
+            rows = [[s.get("subdomain",""), s.get("ip",""), s.get("source","wordlist")] for s in subs]
+            elems.append(self._table(["Subdomain","IP","Source"], rows, [PW*0.5, PW*0.3, PW*0.2]))
+        es = dns.get("email_security", {})
+        elems.append(Spacer(1, 0.2*cm))
+        elems.append(Paragraph("Email Security — SPF / DMARC / DKIM", self.s_bold))
+        elems.append(self._kv([
+            ["SPF Record",     str(es.get("spf", "Not found"))[:100]],
+            ["DMARC Record",   str(es.get("dmarc", "Not found"))[:100]],
+            ["DKIM Selectors", ", ".join(d["selector"] for d in es.get("dkim_selectors", [])) or "None"],
+            ["Email Spoofable","YES — High Risk" if es.get("email_spoofable") else "No"],
+        ]))
+        for issue in (es.get("spf_issues", []) or []) + (es.get("dmarc_issues", []) or []):
+            elems.append(Paragraph(f"  • {issue}", self.s_red))
+        zt = dns.get("zone_transfer", {})
+        elems.append(Spacer(1, 0.2*cm))
+        elems.append(Paragraph("DNS Zone Transfer Attempt", self.s_bold))
+        elems.append(self._kv([
+            ["Attempted",  f"{zt.get('attempted', 0)} nameservers"],
+            ["Vulnerable", "YES — CRITICAL" if zt.get("vulnerable") else "No — Secured"],
+        ]))
+        return elems
+
+    # ── WHOIS ─────────────────────────────────────────────
+    def _whois(self):
+        w     = self.data.get("whois", {})
+        elems = self._section("WHOIS Information")
+        rows  = [(k.replace("_"," ").title(), str(v)) for k, v in w.items() if k != "error" and v]
+        elems.append(self._kv(rows))
+        return elems
+
+    # ── SSL ───────────────────────────────────────────────
+    def _ssl(self):
+        s     = self.data.get("ssl", {})
+        elems = self._section("SSL / TLS Certificate Analysis")
+        elems.append(self._kv([
+            ["Has SSL",         "Yes" if s.get("has_ssl") else "No"],
+            ["Subject",         s.get("subject", "N/A")],
+            ["Issuer",          s.get("issuer", "N/A")],
+            ["Issued On",       s.get("issued_on", "N/A")],
+            ["Expires On",      s.get("expires_on", "N/A")],
+            ["Days Remaining",  str(s.get("days_remaining", "N/A"))],
+            ["Is Expired",      "YES — CRITICAL" if s.get("is_expired") else "No"],
+            ["Cipher Suite",    s.get("cipher_suite", "N/A")],
+            ["Weak Cipher",     "YES — Vulnerable" if s.get("weak_cipher") else "No"],
+            ["Supported TLS",   ", ".join(s.get("supported_tls", [])) or "N/A"],
+            ["Old TLS Enabled", "YES — Downgrade Risk" if s.get("old_tls_enabled") else "No"],
+            ["TLS Risk Level",  s.get("tls_risk", "N/A")],
+            ["SAN Domains",     ", ".join(s.get("san_domains", [])) or "None"],
+        ]))
+        return elems
+
+    # ── Ports ─────────────────────────────────────────────
+    def _ports(self):
+        ports  = self.data.get("ports", {})
+        elems  = self._section("Port Scan Results")
+        open_p = ports.get("open_ports", [])
+        elems.append(self._kv([["Target IP", ports.get("ip", "N/A")]]))
+        if open_p:
+            elems.append(Spacer(1, 0.15*cm))
+            rows = [[str(p.get("port","")), p.get("protocol",""), p.get("service",""), p.get("product","—"), p.get("version","—")] for p in open_p]
+            elems.append(self._table(["Port","Protocol","Service","Product","Version"], rows,
+                                     [PW*0.1, PW*0.13, PW*0.17, PW*0.3, PW*0.3]))
+        else:
+            elems.append(Paragraph("No open ports found.", self.s_small))
+        return elems
+
+    # ── Tech ──────────────────────────────────────────────
+    def _tech(self):
+        tech  = self.data.get("tech", {})
+        meta  = tech.get("meta_info", {})
+        elems = self._section("Technology Fingerprinting")
+        elems.append(self._kv([
+            ["Page Title",       meta.get("title", "N/A")],
+            ["Generator",        meta.get("generator", "N/A")],
+            ["Server",           tech.get("server", {}).get("server", "N/A")],
+            ["Powered By",       tech.get("server", {}).get("powered_by", "N/A")],
+            ["CMS / Frameworks", ", ".join(tech.get("cms_detected", [])) or "None"],
+            ["Final URL",        tech.get("final_url", "N/A")],
+        ]))
+        js = tech.get("js_libraries", {})
+        if js:
+            elems.append(Spacer(1, 0.15*cm))
+            elems.append(Paragraph("JavaScript Libraries:", self.s_bold))
+            elems.append(self._kv([[lib, f"v{ver}"] for lib, ver in js.items()]))
+        sec     = tech.get("security_headers", {})
+        missing = sec.get("missing", [])
+        present = sec.get("present", [])
+        mwr     = sec.get("missing_with_risk", [])
+        elems.append(Spacer(1, 0.15*cm))
+        elems.append(Paragraph(f"Security Headers — Score: {sec.get('score','N/A')}", self.s_bold))
+        if mwr:
+            elems.append(Paragraph(f"Missing ({len(missing)}):", self.s_red))
+            TH   = ParagraphStyle("TH",  fontSize=9, fontName="Helvetica-Bold", textColor=WHITE)
+            TD_r = ParagraphStyle("TDr", fontSize=9, fontName="Helvetica", textColor=RED)
+            TD_b = ParagraphStyle("TDb", fontSize=9, fontName="Helvetica", textColor=BLACK2)
+            data = [[Paragraph("Header", TH), Paragraph("Risk", TH)]]
+            for h in mwr:
+                data.append([Paragraph(h["header"], TD_r), Paragraph(h["risk"], TD_b)])
+            t = Table(data, colWidths=[PW*0.45, PW*0.55])
+            t.setStyle(TableStyle([
+                ("BACKGROUND",    (0,0), (-1,0),  BLACK),
+                ("ROWBACKGROUNDS",(0,1), (-1,-1), [RED_LIGHT, WHITE]),
+                ("GRID",          (0,0), (-1,-1), 0.4, GRAY2),
+                ("VALIGN",        (0,0), (-1,-1), "TOP"),
+                ("LEFTPADDING",   (0,0), (-1,-1), M),
+                ("RIGHTPADDING",  (0,0), (-1,-1), M),
+                ("TOPPADDING",    (0,0), (-1,-1), 4),
+                ("BOTTOMPADDING", (0,0), (-1,-1), 4),
+            ]))
+            elems.append(t)
+        if present:
+            elems.append(Paragraph(f"Present: {', '.join(present)}", self.s_body))
+        paths = tech.get("exposed_paths", [])
+        if paths:
+            elems.append(Spacer(1, 0.15*cm))
+            elems.append(Paragraph(f"Exposed Sensitive Paths ({len(paths)}):", self.s_bold))
+            rows = [[p["path"], str(p["status"]), p["risk"]] for p in paths]
+            elems.append(self._table(["Path","Status","Risk"], rows, [PW*0.6, PW*0.15, PW*0.25]))
+        return elems
+
+    # ── Advanced Recon ────────────────────────────────────
+    def _advanced(self):
+        adv   = self.data.get("advanced", {})
+        elems = self._section("Advanced Reconnaissance")
+        intel = adv.get("ip_intel", {})
+        if intel:
+            elems.append(Paragraph("IP Intelligence — ASN / Hosting", self.s_bold))
+            elems.append(self._kv([
+                ["IP",        intel.get("ip", "N/A")],
+                ["Hostname",  intel.get("hostname", "N/A")],
+                ["ASN",       intel.get("asn", "N/A")],
+                ["ISP / Org", intel.get("isp", "N/A")],
+                ["City",      intel.get("city", "N/A")],
+                ["Country",   intel.get("country", "N/A")],
+                ["Timezone",  intel.get("timezone", "N/A")],
+            ]))
+        rev = adv.get("reverse_ip", [])
+        if rev:
+            elems.append(Spacer(1, 0.15*cm))
+            elems.append(Paragraph(f"Co-hosted Domains ({len(rev)}):", self.s_bold))
+            elems.append(Paragraph(", ".join(rev), self.s_body))
+        banners = adv.get("banners", [])
+        if banners:
+            elems.append(Spacer(1, 0.15*cm))
+            elems.append(Paragraph(f"Service Banner Grabbing ({len(banners)}):", self.s_bold))
+            rows = [[str(b["port"]), b["banner"][:100]] for b in banners]
+            elems.append(self._table(["Port","Banner"], rows, [PW*0.12, PW*0.88]))
+        waf = adv.get("waf", {})
+        elems.append(Spacer(1, 0.15*cm))
+        elems.append(Paragraph("WAF Detection", self.s_bold))
+        elems.append(self._kv([
+            ["WAF Detected", "Yes — " + ", ".join(waf.get("waf_names", [])) if waf.get("waf_detected") else "No WAF detected"],
+        ]))
+        methods   = adv.get("http_methods", {})
+        dangerous = methods.get("dangerous_methods", [])
+        elems.append(Spacer(1, 0.15*cm))
+        elems.append(Paragraph("HTTP Methods", self.s_bold))
+        elems.append(self._kv([
+            ["Allowed Methods",   ", ".join(methods.get("allowed_methods", [])) or "N/A"],
+            ["Dangerous Methods", ", ".join(dangerous) if dangerous else "None"],
+            ["Risk",              methods.get("risk", "N/A")],
+        ]))
+        cors = adv.get("cors", {})
+        elems.append(Spacer(1, 0.15*cm))
+        elems.append(Paragraph("CORS Configuration", self.s_bold))
+        elems.append(self._kv([
+            ["CORS Enabled",  "Yes" if cors.get("cors_enabled") else "No"],
+            ["Misconfigured", "YES — " + cors.get("details","") if cors.get("misconfigured") else "No"],
+            ["ACAO Header",   cors.get("acao_header", "N/A")],
+        ]))
+        cj  = adv.get("clickjacking", {})
+        or_ = adv.get("open_redirect", {})
+        elems.append(Spacer(1, 0.15*cm))
+        elems.append(Paragraph("Clickjacking & Open Redirect", self.s_bold))
+        elems.append(self._kv([
+            ["Clickjacking",  "VULNERABLE — " + cj.get("details","") if cj.get("vulnerable") else "Protected — " + cj.get("details","")],
+            ["Open Redirect", "VULNERABLE" if or_.get("vulnerable") else "Not detected"],
+        ]))
+        cookies = adv.get("cookie_analysis", {})
+        elems.append(Spacer(1, 0.15*cm))
+        elems.append(Paragraph(f"Cookie Security ({cookies.get('total',0)} cookies, {cookies.get('issue_count',0)} issues)", self.s_bold))
+        for issue in cookies.get("issues", []):
+            elems.append(Paragraph(f"  • {issue}", self.s_red))
+        if not cookies.get("issues"):
+            elems.append(Paragraph("No cookie security issues.", self.s_body))
+        redir = adv.get("redirects", {})
+        elems.append(Spacer(1, 0.15*cm))
+        elems.append(Paragraph("HTTP Redirect Chain", self.s_bold))
+        elems.append(self._kv([
+            ["HTTP to HTTPS", "Yes" if redir.get("http_to_https") else "No — Missing redirect"],
+            ["Total Hops",    str(redir.get("hops", 0))],
+            ["Final URL",     redir.get("final_url", "N/A")],
+        ]))
+        emails = adv.get("harvested_emails", [])
+        if emails:
+            elems.append(Spacer(1, 0.15*cm))
+            elems.append(Paragraph(f"Harvested Email Addresses ({len(emails)}):", self.s_bold))
+            elems.append(Paragraph(", ".join(emails), self.s_body))
+        return elems
+
+    # ── Footer (full width, margin 0) ─────────────────────
+    def _footer(self, canvas, doc):
+        canvas.saveState()
+        canvas.setFillColor(BLACK)
+        canvas.rect(0, 0, PW, 1.0*cm, fill=1, stroke=0)
+        canvas.setFillColor(GRAY2)
+        canvas.rect(0, 1.0*cm, PW, 0.5, fill=1, stroke=0)
+        canvas.setFont("Helvetica", 7.5)
+        canvas.setFillColor(GRAY4)
+        canvas.drawString(M, 0.35*cm, f"{AI_NAME} v{VERSION}  ·  {self.domain}  ·  CONFIDENTIAL — Authorized Testing Only")
+        canvas.setFillColor(WHITE)
+        canvas.drawRightString(PW - M, 0.35*cm, f"Page {doc.page}")
+        canvas.restoreState()
+
+    # ── Generate ──────────────────────────────────────────
+    def generate(self):
+        os.makedirs(REPORTS_DIR, exist_ok=True)
+        ts       = datetime.now().strftime("%Y%m%d_%H%M%S")
+        filename = f"{self.domain}_report_{ts}.pdf"
+        filepath = os.path.join(REPORTS_DIR, filename)
+
+        doc = SimpleDocTemplate(
+            filepath, pagesize=A4,
+            leftMargin=0, rightMargin=0,
+            topMargin=0,  bottomMargin=1.2*cm
+        )
+        story = []
+
+        story += self._cover()
+        story.append(Spacer(1, 0.4*cm))
+        story += self._section("Executive Summary")
+        story.append(self._summary())
+
+        story.append(PageBreak())
+        story += self._dns()
+        story += self._whois()
+
+        story.append(PageBreak())
+        story += self._ssl()
+        story += self._ports()
+
+        story.append(PageBreak())
+        story += self._tech()
+
+        story.append(PageBreak())
+        story += self._advanced()
+
+        story.append(PageBreak())
+        story += self._section("Legal Notice")
+        story.append(self._kv([
+            ["Classification", "CONFIDENTIAL"],
+            ["Scope",          "Authorized penetration testing and security research only"],
+            ["Legal",          "Unauthorized use is illegal under applicable cybercrime laws"],
+            ["Generated By",   f"{AI_NAME} AI Cybersecurity Intelligence System v{VERSION}"],
+        ]))
+
+        doc.build(story, onFirstPage=self._footer, onLaterPages=self._footer)
+        logger.info(f"[PDF] Report generated: {filepath}")
+        return filepath
