@@ -39,37 +39,6 @@ FEATURES = [
 ]
 
 
-def generate_synthetic(n_samples=3000):
-    np.random.seed(RANDOM_STATE)
-    os.makedirs(DATASETS_DIR, exist_ok=True)
-    out_path = os.path.join(DATASETS_DIR, "synthetic_dataset.csv")
-
-    rows   = []
-    labels = []
-
-    for _ in range(n_samples):
-        row = {f: int(np.random.random() > 0.7) for f in FEATURES}
-        row["subdomains_count"] = np.random.randint(0, 30)
-        row["open_ports_count"] = np.random.randint(0, 10)
-        row["cvss_score"]       = round(np.random.uniform(0, 10), 1)
-
-        # Score each label based on rules
-        scores = {}
-        for label, rule in RULES.items():
-            score = sum(row.get(feat, 0) * weight for feat, weight in rule.items())
-            scores[label] = score + np.random.uniform(0, 0.5)
-
-        label = max(scores, key=scores.get)
-        rows.append(row)
-        labels.append(label)
-
-    df = pd.DataFrame(rows)
-    df["owasp_label"] = labels
-    df.to_csv(out_path, index=False)
-    logger.info(f"[SYNTHETIC] Generated {len(df)} samples -> {out_path}")
-    return out_path
-
-
 def recon_to_features(recon_data: dict) -> dict:
     """Map recon output to the full final_dataset.csv model schema; emit counts only, never cookie values."""
     dns = recon_data.get("dns", {}) or {}; ssl = recon_data.get("ssl", {}) or {}

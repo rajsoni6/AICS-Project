@@ -4,7 +4,7 @@ import numpy as np
 import joblib
 from config.logger import logger
 from config.config import MODEL_FILE, SCALER_FILE, LABEL_FILE, MODELS_DIR, MIN_RISK_SCORE
-from datasets.synthetic_generator import recon_to_features, FEATURES
+from datasets.recon import recon_to_features, FEATURES
 
 # ── OWASP metadata ────────────────────────────────────────
 OWASP_INFO = {

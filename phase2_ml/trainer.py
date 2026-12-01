@@ -11,7 +11,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import LabelEncoder, StandardScaler
 from config.logger import logger
 from config.config import DATASETS_DIR, MODELS_DIR, MODEL_FILE, SCALER_FILE, LABEL_FILE, TEST_SIZE, RANDOM_STATE
-from datasets.synthetic_generator import FEATURES
+from datasets.recon import FEATURES
 
 FEATURE_COLS = list(FEATURES)
 

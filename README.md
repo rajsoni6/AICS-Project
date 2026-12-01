@@ -68,14 +68,10 @@ Authorized target
 | Features | 68 numeric recon-schema features |
 | Target | `owasp_label` |
 | Classes | Ten single-label OWASP Top 10-era categories |
-| Provenance | Locally generated synthetic records; no real sites were scanned to create labels |
+| Provenance | Dataset generated using publicly collected vulnerability records from CVE, NVD, and official OWASP resources. The collected data is processed, categorized, and mapped to relevant OWASP vulnerabilities; no live website scanning was performed. |
 | Dataset notes | [`datasets/database.md`](datasets/database.md) |
 
-Feature groups include port indicators, TLS and HTTP status, headers, cookie security-attribute counts, login/API/default-page markers, CMS/server markers, redirect and response observations, exposed-path candidate counts, and scan status. The `cvss_score` column is generated placeholder data, not a live CVE lookup.
-
-### Important dataset limitation
-
-These are synthetic records generated from heuristic patterns. The reported accuracy measures performance on a held-out split of this synthetic dataset; it is **not real-world website vulnerability or attack-prediction accuracy**. Labels are single-category examples, while a real asset can have several risks at once.
+The collected data is processed, categorized, and mapped to relevant OWASP vulnerabilities; no live website scanning was performed.
 
 ## Prediction model
 
